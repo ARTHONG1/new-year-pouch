@@ -6,7 +6,25 @@ export function landscape(canvas){
  const dust=Array.from({length:158},()=>[r(),r(),r(),r()]);
  let w,h,s,d,layer;
  function resize(W,H,print=false){w=W;h=H;s=Math.min(w,h);d=print?1:Math.min(2,devicePixelRatio,Math.sqrt(1900000/(w*h)));canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);layer=null}
- function ridge(){
+ // Silhouettes are drawn once per resolution. Sprays of needles follow each branch.
+ function pine(b,side){
+   const q=rand(91);b.save();b.translate(side===1?0:w,.736*h);b.scale(side*s/520,s/520);
+   function branch(x,y,a,len,n){
+     const X=x+cos(a)*len,Y=y+sin(a)*len;
+     b.lineCap='round';b.lineWidth=n*n*.52;b.strokeStyle='#291f32';b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+len*.58,y+sin(a)*len*.35,X,Y);b.stroke();
+     b.lineWidth=.75;b.strokeStyle='#efb68e88';b.beginPath();b.moveTo(x,y-n*n*.26);b.lineTo(X,Y-n*n*.26);b.stroke();
+     if(n>1){branch(X,Y,a+.28+q()*.3,len*.76,n-1);branch(X,Y,a-q()*.85,len*.67,n-1);return}
+     for(let j=0;j<7;j++){
+       const cx=X+q()*34-17,cy=Y-q()*9;
+       for(let k=0;k<22;k++){
+         const f=-PI*q(),r=5+q()*12;b.beginPath();b.moveTo(cx,cy);b.lineTo(cx+r*cos(f),cy+r*sin(f)*.68);
+         b.strokeStyle=k%7?'#241d30d9':'#94605599';b.lineWidth=.5+q()*1.5;b.stroke();
+       }
+     }
+   }
+   branch(-16,0,-1.21,70,5);b.restore();
+ }
+ function ridge(id){
    const b=tile(canvas.width,canvas.height),q=rand(2027);b.scale(d,d);
    for(let i=0;i<6;i++){
      const base=h*(.564+i*.072),wash=b.createLinearGradient(0,base-s*.12,0,base+h*.18);
@@ -20,14 +38,27 @@ export function landscape(canvas){
      }
      b.lineTo(w,h);b.fillStyle=wash;b.fill();b.strokeStyle='#fcd7997a';b.lineWidth=.76;b.stroke();
    }
+   if(id!==5)pine(b,id===2?-1:1);
    b.fillStyle=b.createPattern(grain.canvas,'repeat');b.fillRect(0,0,w,h);return b.canvas
  }
  function wash(t,id){
-   layer??=ridge();const z=ease((t-1.7)/2.2),sky=g.createLinearGradient(0,0,0,h*.68);
-   sky.addColorStop(0,'#362a49');sky.addColorStop(.52,'#b46970');sky.addColorStop(.88,'#ffbc80');sky.addColorStop(1,'#ffe9b8');g.fillStyle=sky;g.fillRect(0,0,w,h);
+   layer??=ridge(id);const z=ease((t-1.7)/2.2),sky=g.createLinearGradient(0,0,0,h*.68);
+   sky.addColorStop(0,id===2?'#152847':id===5?'#43243e':'#222343');sky.addColorStop(.52,id===2?'#7890ac':id===5?'#b46970':'#ca6258');sky.addColorStop(.88,id===2?'#f5d2a8':'#ffbc80');sky.addColorStop(1,'#ffe9b8');g.fillStyle=sky;g.fillRect(0,0,w,h);
    const x=w*(id===5?.69:.5),y=h*(.61-z*(id===10?.24:.18)),radius=s*(id===10?.136:.097);
    const halo=g.createRadialGradient(x,y,radius*.2,x,y,s*.58);halo.addColorStop(0,'#fff8c5');halo.addColorStop(.27,'#ffd275ad');halo.addColorStop(1,'#fe996400');g.fillStyle=halo;g.fillRect(0,0,w,h);
-   circle(g,x,y,radius,'#fff1c9');
+   // Breathing shafts of light, drawn beneath the sun and ridges.
+   g.save();g.translate(x,y);g.rotate(t*.041);const beam=g.createLinearGradient(0,-s*.45,0,0);
+   beam.addColorStop(0,'#ffefb000');beam.addColorStop(1,'#fff5c326');g.fillStyle=beam;
+   for(let i=0;i<24;i++){g.rotate(TAU/24);g.beginPath();g.moveTo(0,0);g.lineTo(-s*(.008+dust[i][1]*.035),-s*.45);g.lineTo(s*.012,-s*.45);g.fill()}
+   g.restore();circle(g,x,y,radius,'#fff1c9');
+   g.strokeStyle='#fff6bf85';g.lineWidth=Math.max(.65,s*.0015);circle(g,x,y,radius*1.08);
+   // Fine gilt edging picked out by the morning mist.
+   for(let i=0;i<6;i++){
+     const [a,b,c]=dust[i+60],cx=w*(i%2?.95:.05)+s*.036*sin(t*.35+i),cy=h*(.18+.051*i);
+     g.save();g.translate(cx,cy);g.scale((i%2?-1:1)*s/450,s/450);
+     g.strokeStyle='#ffe9b886';g.lineWidth=.84;g.beginPath();g.moveTo(-55,0);g.lineTo(98*c,0);g.bezierCurveTo(124*c,0,111*c,-17,86*c,-12);g.bezierCurveTo(75*c,-29,56*c,-18,51*c,-10);g.lineTo(6,-10);g.stroke();
+     g.fillStyle='#ffdeb126';g.fill();g.fillRect(-31,4,88+64*a,1+b);g.restore();
+   }
    for(const [a,b,c,f] of dust.slice(0,48)){g.fillStyle=`rgba(255,229,198,${f*.28})`;g.beginPath();g.ellipse((a*w+t*3*c)%w,(.3+b*.37)*h,c*s*.28,.3+f*2,0,0,TAU);g.fill()}
    g.drawImage(layer,0,0,w,h);
    const shade=g.createLinearGradient(0,.52*h,0,h);shade.addColorStop(0,'#30112500');shade.addColorStop(1,'#170f20ad');g.fillStyle=shade;g.fillRect(0,0,w,h);
@@ -76,7 +107,7 @@ export function landscape(canvas){
      if(id===5)blossom(t);
      if(id===10){g.save();g.translate(w*.5,h*.37);g.rotate(t*.06);for(let k=0;k<96;k++){g.rotate(TAU/96);g.fillStyle='#fff8ad91';g.fillRect(-.55,-s*.155,1.1,-s*(k%4?.025:.085)*ease((t-3.3)/.8))}g.restore()}
      g.restore()}
-   const a=ease((t-3.35)/.8)*(1-ease((t-5.1)/.7));if(a&&!print){g.save();g.globalAlpha=a;g.fillStyle='#ffedbb';g.textAlign='center';g.shadowColor='#1a0815';g.shadowBlur=12;g.font='15px serif';g.fillText('二 〇 二 七　·　丁 未 年',w/2,h*.706);g.font=`${Math.max(20,Math.min(44,s*.065))}px "Gowun Batang",serif`;g.fillText('새해 복 많이 받으세요',w/2,h*.706+Math.min(56,s*.1));g.restore()}
+   const a=ease((t-3.35)/.8)*(1-ease((t-5.1)/.7));if(a&&!print){g.save();g.globalAlpha=a;g.fillStyle='#ffedbb';g.textAlign='center';g.shadowColor='#1a0815';g.shadowBlur=12;g.font='15px serif';g.fillText('二 〇 二 七　·　丁 未 年',w/2,h*.68);g.font=`${Math.max(20,Math.min(44,s*.065))}px "Gowun Batang",serif`;g.fillText(({2:'몸도 마음도 건강한 한 해',5:'웃음이 꽃피는 한 해',10:'새로운 꿈이 떠오르는 한 해'})[id],w/2,h*.68+Math.min(56,s*.11),w*.91);g.restore()}
  }
  return {resize,frame};
 }

@@ -21,3 +21,18 @@ export function tidyRoom(r){
  if(ids!==undefined&&(!Array.isArray(ids)||ids.length>3||new Set(ids).size!==ids.length||!Array.from(ids).every(x=>Number.isInteger(x)&&x in wishes)))throw Error('wishes');
  return {...(ids?.length?{wishes:ids.slice()}:{}),silk:r.silk,sky:r.sky,lights:r.lights,marks:take(r.marks,60,patterns.length),paths,items:take(r.items,20,18)};
 }
+
+// Each ready-made design is editable, never a flattened illustration.
+export const editions=[
+ {name:'설중매',id:5,silk:0,sky:1,lights:6,marks:sample().marks,items:sample().items},
+ {name:'청운학',id:2,silk:2,sky:0,lights:4,
+  marks:[[2,128,98,1,7,0],[12,93,103,0,3,0],[12,164,80,0,4,0],[10,151,121,0,2,0],[14,126,62,3,4,0],[20,0,95,0,7,0]],
+  items:[[6,39,113,0,4,1],[5,199,158,0,3,0],[2,54,185,0,3,0],[14,219,91,0,3,0]]},
+ {name:'새벽빛',id:10,silk:3,sky:2,lights:5,
+  marks:[[10,128,112,0,6,0],[13,128,79,1,6,0],[12,91,89,3,4,0],[12,165,105,0,4,0],[20,0,95,0,7,0]],
+  items:[[14,36,110,0,4,0],[7,215,99,0,4,2],[3,57,173,0,4,0],[1,199,170,0,3,0]]}
+];
+export function edition(id){
+ const design=editions.find(e=>e.id===id)||editions[0];
+ return tidyRoom({...blank(),...design,wishes:[design.id]});
+}

@@ -27,7 +27,7 @@ export function chooser(room,changed){
    }
    $('sceneName').textContent=ids.length?`첫빛 · ${wishes[ids[0]][1]}`:'기본 개봉 · 복을 골라 보세요';
  }
- update();
+ update();return update;
 }
 // A postcard has no access to the message, URL or either name.
 function postcard(ids){
@@ -39,26 +39,55 @@ function postcard(ids){
  ids.forEach((id,i)=>{const x=540+(i-(ids.length-1)/2)*222;g.drawImage(badge(id),x-54,1154,108,108);g.fillText(wishes[id][0],x,1321)});
  return g.canvas;
 }
+let clearPrint;
 export function imprint(ids=[]){
+ clearPrint?.();clearPrint=null;
+ const img=$('print'),keep=$('keep'),send=$('sendPrint'),status=$('privacy');
  $('wishes').replaceChildren();$('souvenir').hidden=$('wishes').hidden=!ids.length;
- $('keep').onclick=null;$('print').onload=null;$('print').removeAttribute('src');$('print').hidden=true;
  for(const id of ids){const mark=document.createElement('span');mark.append(badge(id),wishes[id][0]);$('wishes').append(mark)}
  if(!ids.length)return;
- // Load the postcard glyphs up front, not during a mobile download gesture.
- document.fonts?.load?.('36px "Gowun Batang"','2027　·　정미년건강행복도전').catch(()=>{});
- document.fonts?.load?.('bold 73px "Gowun Batang"','새해 복 많이 받으세요').catch(()=>{});
- $('keep').textContent='첫빛 그림 저장';$('privacy').textContent='이름과 편지는 그림에 담기지 않아요.';
- $('keep').onclick=()=>{
-   const img=$('print');
+ let active=true,url,file;
+ const fonts=Promise.all([
+   document.fonts?.load?.('36px "Gowun Batang"','2027　·　정미년건강행복도전'),
+   document.fonts?.load?.('bold 73px "Gowun Batang"','새해 복 많이 받으세요')
+ ]).catch(()=>{});
+ const name='2027-첫빛-'+wishes[ids[0]][0]+'.png';
+ const ready='저장되지 않으면 그림을 길게 눌러 보세요.';
+ keep.textContent='첫빛 그림 저장';status.textContent='이름과 편지는 그림에 담기지 않아요.';
+ clearPrint=()=>{
+   active=false;keep.onclick=send.onclick=img.onload=img.onerror=null;keep.disabled=send.disabled=false;
+   img.hidden=send.hidden=true;img.removeAttribute('src');if(url)URL.revokeObjectURL(url);
+ };
+ const display=()=>{
+   img.hidden=false;status.textContent=ready;keep.textContent='그림 다시 저장';
+   const link=document.createElement('a');link.href=url;link.download=name;
+   if('download' in link){document.body.append(link);try{link.click()}catch{status.textContent=ready}finally{link.remove()}}
+ };
+ keep.onclick=async()=>{
+   if(keep.disabled||!active)return;
+   if(url){display();return}
+   keep.disabled=true;keep.textContent='그림 만드는 중…';status.textContent='첫빛과 인장을 한 장에 담고 있어요.';
+   let card;
    try{
-     if(!img.hasAttribute('src')){
-       img.onload=()=>{$('note').scrollTop=$('note').scrollHeight};
-       const card=postcard(ids),data=card.toDataURL('image/png');card.width=card.height=1;
-       if(!data.startsWith('data:image/png'))throw Error('PNG');img.src=data;
-     }
-     img.hidden=false;$('privacy').textContent='저장되지 않으면 아래 그림을 길게 눌러 보세요.';
-     const link=document.createElement('a');link.href=img.src;link.download='2027-첫빛-'+wishes[ids[0]][0]+'.png';
-     document.body.append(link);link.click();link.remove();$('keep').textContent='그림 다시 저장';
-   }catch{$('privacy').textContent='그림을 만들지 못했어요. 다시 시도해 주세요.'}
+     // Give the label a paint and the fonts a bounded chance on slow connections.
+     let timeout;
+     await Promise.race([fonts,new Promise(resolve=>{timeout=setTimeout(resolve,1500)})]);clearTimeout(timeout);
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     if(!active)return;card=postcard(ids);keep.textContent='PNG 준비 중…';
+     const blob=await new Promise(resolve=>card.toBlob(resolve,'image/png'));
+     if(!active)return;if(!blob?.size)throw Error('PNG');
+     url=URL.createObjectURL(blob);
+     img.onload=()=>{if(active)$('note').scrollTop=$('note').scrollHeight};
+     img.onerror=()=>{if(active){status.textContent='그림을 표시할 수 없어요. 다시 저장해 주세요.';img.hidden=true;URL.revokeObjectURL(url);url=null;send.hidden=true}};
+     img.src=url;
+     try{file=new File([blob],name,{type:blob.type});send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{send.hidden=true}
+     display();
+   }catch{if(active){keep.textContent='그림 다시 저장';status.textContent='그림을 만들지 못했어요. 다시 시도해 주세요.'}}
+   finally{if(card)card.width=card.height=1;if(active)keep.disabled=false}
+ };
+ send.onclick=async()=>{
+   if(!active||send.disabled||!file)return;send.disabled=true;
+   try{await navigator.share({files:[file]})}catch(e){if(active&&e.name!=='AbortError')status.textContent='그림을 길게 눌러 저장하거나 공유해 주세요.'}
+   finally{if(active)send.disabled=false}
  };
 }

@@ -3,15 +3,37 @@ import {stationery,reveal} from './newyear.js';
 import {scene} from './stage.js';
 import {tile,stitch,TAU} from './art.js';
 import {sound} from './audio.js';
-import {tidy,letter,chars,encode,decode} from './link.js';
-import {silk,thread,patterns,lines,fabrics,goods,skies,blank,sample,tidyRoom,scale} from './plan.js';
+import {tidy,letter,chars,encode,decode,problem} from './link.js';
+import {silk,thread,patterns,lines,fabrics,goods,skies,blank,sample,tidyRoom,scale,edition,editions,wishes} from './plan.js';
 const $=id=>document.getElementById(id),app=$('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stage,mode,room={...blank(),wishes:[5]},zone='tree',selection=null,line=-1,preview=false,got,shared='',cancelReveal,box;
 stationery();
 const fields=['to','from','text'],key='new-year-pouch:v1',clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
-function save(){try{sessionStorage.setItem(key,JSON.stringify({room,text:fields.map(i=>$(i).value)}))}catch{}}
-try{let o=JSON.parse(sessionStorage.getItem(key));if(o){room=tidyRoom(o.room);fields.forEach((k,i)=>$(k).value=o.text[i])}}catch{}
-chooser(room,()=>{stage?.paint(room,null);save();queueFit()});
+// The URL never contains a draft identifier. A new card gets its own tab-local slot.
+const memory=new Map();let slot='',undo=null;
+const updateChooser=chooser(room,()=>{stage?.paint(room,null);save();queueFit()});
+function save(){
+ const data=JSON.stringify({room,text:fields.map(i=>$(i).value),undo});memory.set(slot,data);
+ try{sessionStorage.setItem(key+slot,data)}catch{/* Private mode: keep this tab usable. */}
+}
+function setRoom(r){delete room.wishes;Object.assign(room,r);updateChooser()}
+function loadSlot(id){
+ slot=typeof id==='string'&&/^:[a-z0-9-]{1,44}$/.test(id)?id:'';
+ let data,saved;
+ try{data=JSON.parse(memory.get(slot)||sessionStorage.getItem(key+slot));
+   if(data&&Array.isArray(data.text)&&data.text.length===3&&data.text.every(v=>typeof v==='string'))saved=tidyRoom(data.room);
+ }catch{}
+ undo=null;zone='tree';selection=null;line=-1;
+ if(saved&&data.undo)try{undo=tidyRoom(data.undo)}catch{}
+ setRoom(saved||{...blank(),wishes:[5]});fields.forEach((k,i)=>$(k).value=saved?data.text[i]:'');
+}
+loadSlot(history.state?.slot);
+function fresh(reply){
+ if(mode!=='read'||preview)return;
+ const id=got.room.wishes?.[0];loadSlot(':'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+ if(reply){$('to').value=got.from;setRoom(edition(id===5?2:id===2?10:5))}
+ save();go(reply||!stage?'write':'dress');
+}
 const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room:stage||room.marks.length||room.items.length||room.paths.length?room:{...sample(),...(room.wishes?{wishes:room.wishes}:{})}});
 function readMore(){
  const note=$('note'),read=$('read'),active=read.classList.contains('shown');
@@ -41,34 +63,62 @@ $('write').addEventListener('focusin',queueFit);$('write').addEventListener('foc
 addEventListener('resize',queueFit);window.visualViewport?.addEventListener('resize',queueFit);window.visualViewport?.addEventListener('scroll',queueFit);
 if(window.ResizeObserver){const ro=new ResizeObserver(queueFit);for(const el of document.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
 for(const [id,next] of [['to','from'],['from','text']])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$(next).focus()}};
-function show(id){cancelReveal?.();cancelReveal=null;mode=id;app.dataset.at=id;
+function show(id){
+ if(id==='done'){
+   try{
+     const data=draft(),code=encode(data),check=decode(code);
+     if(!check||fields.some(k=>check[k]!==data[k]))throw Error('일부 문자를 확인해 주세요.');
+     shared=location.href.split(/[?#]/)[0]+'#'+code;
+   }catch(err){show('write');$('warn').textContent=err.message;return}
+ }
+ cancelReveal?.();cancelReveal=null;mode=id;app.dataset.at=id;
  for(const l of document.querySelectorAll('.layer')){l.classList.toggle('on',l.id===id);l.inert=l.id!==id}
  $('read').classList.remove('unfold','glow','shown');$('after').classList.remove('on');$('spoken').replaceChildren();$('further').hidden=true;
  if(id!=='read'){imprint();stage?.load(id==='home'?{...sample(),wishes:[5]}:id==='sealed'?got.room:room,id)}
  if(id==='home')$('home').classList.add('landed');if(id==='dress')tab(zone);
  if(id==='write')count();if(id==='done'){
- shared=location.href.split('#')[0]+'#'+encode(draft());$('link').value=shared;$('link').hidden=true;$('said').textContent='링크를 가진 사람은 누구나 읽을 수 있어요.'}
+ $('link').value=shared;$('link').hidden=true;$('said').textContent='링크를 가진 사람은 누구나 읽을 수 있어요.'}
  fit();document.fonts.ready.then(fit)
 }
-function go(id){history.pushState({id},'',location.href.split('#')[0]);show(id)}
+function go(id){history.pushState({id,slot},'',location.href.split('#')[0]);show(id)}
 function sealed(data,test=false){got=data;preview=test;$('hello').textContent=data.from?`${data.from}${data.from.endsWith('님')?'':'님'}이 보낸 복주머니`:'새해 복주머니가 도착했어요';show('sealed');if(!stage)open()}
 function open(){show('read');stage?.open();const {to,from,text}=got;
- imprint(got.room.wishes);
+ imprint(got.room.wishes);$('returnGift').hidden=!!preview;
  $('mine').textContent=preview==='demo'?'처음으로':preview?'돌아가기':'나도 만들기';$('note').scrollTop=0;
  const note=$('spoken');note.classList.toggle('long',chars(text).length>78);if(to){let n=document.createElement('b');n.textContent=to+'에게';note.append(n)}note.append(document.createTextNode(text));if(from){let n=document.createElement('em');n.textContent=from+' 드림';note.append(n)}
  $('note').setAttribute('aria-hidden','true');cancelReveal=reveal(stage,sound,calm||!stage,readMore,got.room.wishes?.[0]);
 }
-function route(){if(location.hash){const d=decode(location.hash);if(d)return sealed(d);$('home').querySelector('p').textContent='링크가 잘렸어요. 보낸 분에게 다시 받아 주세요.'}
+const intro=$('home').querySelector('p'),normalIntro=Array.from(intro.childNodes);
+function route(){intro.replaceChildren(...normalIntro);if(location.hash){const d=decode(location.hash);if(d)return sealed(d);$('home').querySelector('p').textContent='링크가 잘렸어요. 보낸 분에게 다시 받아 주세요.'}
+ if(slot!==(history.state?.slot||''))loadSlot(history.state?.slot);
  let id=history.state?.id;if(id==='done'&&!draft().text)id='write';show(id==='dress'&&!stage?'write':['dress','write','done'].includes(id)?id:'home')}
 addEventListener('popstate',route);addEventListener('hashchange',route);
 $('demo').onclick=()=>sealed({to:'우리 반 친구들',from:'선생님',text:'발표가 끝날 때마다 가장 먼저 박수를 쳐 주던 너희가 생각나.\n\n덕분에 작은 목소리도 교실 끝까지 닿을 수 있었어. 새해에도 서로에게 그런 친구가 되어 주자.',room:{...sample(),sky:1,wishes:[5,2,10]}},'demo');
 $('start').onclick=()=>go(stage?'dress':'write');$('next').onclick=()=>go('write');$('prev').onclick=()=>go(stage?'dress':'home');
-function count(){const n=chars($('text').value).length;$('count').textContent=n+' / 200';let msg=n>200?'200자까지 써 주세요':fields.slice(0,2).some(k=>chars($(k).value.trim()).length>12)?'이름은 12자까지':'';$('warn').textContent=msg;return !msg}
-fields.forEach(k=>$(k).oninput=()=>{count();save()});$('write').querySelector('form').onsubmit=e=>{e.preventDefault();if(!count())return;if(!draft().text.replace(/[\s\u200b-\u200d\ufeff]/g,'')){$('warn').textContent='편지를 써 주세요';return}go('done')};
-$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview);$('mine').onclick=()=>preview==='demo'?show('home'):preview?show('done'):go(stage?'dress':'write');
+function count(){
+ const raw=$('text').value,n=raw.length>4000?'4000+':chars(raw).length;
+ $('count').textContent=n+' / 200';
+ const msg=problem({to:tidy($('to').value),from:tidy($('from').value),text:raw});
+ $('warn').textContent=msg==='편지를 써 주세요'?'':msg;
+ return !$('warn').textContent;
+}
+fields.forEach(k=>$(k).oninput=()=>{count();save()});
+$('write').querySelector('form').onsubmit=e=>{
+ e.preventDefault();if(!count())return;
+ try{encode(draft())}catch(err){$('warn').textContent=err.message;return}
+ save();go('done');
+};
+$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview);$('mine').onclick=()=>preview==='demo'?show('home'):preview?show('done'):fresh(false);
+$('reply').onclick=()=>fresh(true);
 $('share').onclick=async()=>{
- if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'2027 정미년 · 붉은 양의 해, 새해 복 많이 받으세요!',url:shared});return}catch(e){if(e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(shared);$('said').textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.'}catch{$('said').textContent='아래 주소를 복사해 보내세요.';$('link').hidden=false;$('link').select();fit()}
+ const url=shared,button=$('share');if(button.disabled||mode!=='done')return;button.disabled=true;
+ try{
+   if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{
+     await navigator.share({title:'2027 정미년 · 붉은 양의 해, 새해 복 많이 받으세요!',url});return
+   }catch(e){if(e.name==='AbortError'||url!==shared||mode!=='done')return}
+   try{await navigator.clipboard.writeText(url);if(url===shared)$('said').textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.'}
+   catch{if(url!==shared||mode!=='done')return;$('said').textContent='아래 주소를 복사해 보내세요.';$('link').hidden=false;$('link').select();fit()}
+ }finally{button.disabled=false}
 };
 $('mute').onclick=()=>sound.toggle();sound.changed=()=>{app.classList.toggle('singing',sound.playing);$('mute').setAttribute('aria-label',sound.playing?'노래 끄기':'노래 켜기')};sound.changed();
 const list=a=>room.items.includes(a)?room.items:room.marks.includes(a)?room.marks:room.paths;
@@ -76,8 +126,13 @@ function refresh(a,objects=false){selection=a;stage.paint(room,a);if(objects)sta
  const changed=$('tool').classList.contains('on')!==!!a;$('tool').classList.toggle('on',!!a);if(changed)queueFit();app.classList.toggle('holding',!!a);
  if(a){$('name').textContent=(list(a)===room.items?goods:list(a)===room.paths?lines:patterns)[a[0]];$('big').textContent=Math.round(scale(a[4])*100)+'%';$('less').disabled=!a[4];$('more').disabled=a[4]===8;
  Array.from($('hues').children).forEach((b,i)=>b.setAttribute('aria-pressed',a[3]===(room.items.includes(a)?i+1:i)))}
- $('left').textContent={tree:`자수 ${room.marks.length}/60 · 줄 ${room.paths.length}/24`,fire:`등불 ${room.lights}/6`,yard:`소품 ${room.items.length}/20`,sky:skies[room.sky]}[zone];
- $('tip').textContent=line>=0?'비단을 톡 눌러 두르거나, 끌어서 그리세요':{tree:'장식을 눌러 달고, 끌어서 옮기세요',fire:'등불을 하나씩 밝혀 보세요',yard:'소품을 놓고 자리를 옮겨 보세요',sky:'마음에 드는 하늘을 골라 보세요'}[zone];
+ $('left').textContent={tree:`자수 ${room.marks.length}/60 · 줄 ${room.paths.length}/24`,fire:`등불 ${room.lights}/6`,yard:`소품 ${room.items.length}/20`,sky:skies[room.sky],sets:'추천 세트'}[zone];
+ $('tip').textContent=line>=0?'비단을 톡 눌러 두르거나, 끌어서 그리세요':{tree:'장식을 눌러 달고, 끌어서 옮기세요',fire:'등불을 하나씩 밝혀 보세요',yard:'소품을 놓고 자리를 옮겨 보세요',sky:'마음에 드는 하늘을 골라 보세요',sets:'한 번에 꾸미고, 내 취향대로 바꿔 보세요'}[zone];
+ $('restore').hidden=zone!=='sets'||!undo;
+ if(zone==='sets')editions.forEach(({name,id},i)=>{
+   const same=JSON.stringify(tidyRoom(room))===JSON.stringify(edition(id));
+   $('sets').children[i].setAttribute('aria-pressed',same);if(same)$('left').textContent=name+' · '+wishes[id][0];
+ });
  for(let [id,i] of [['silk',room.silk],['sky',room.sky]])Array.from($(id).children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
  document.querySelectorAll('[data-stitch]').forEach((b,i)=>b.setAttribute('aria-pressed',line===i));$('fire').firstChild.disabled=room.lights>=6;$('fire').lastChild.disabled=!room.lights
 }
@@ -98,6 +153,14 @@ function icon(code,i){const g=tile(144);g.fillStyle=code==='sky'?['#ffb369','#18
 function dragButton(b,kind,i){let src;b.onpointerdown=e=>{src=[e.clientX,e.clientY];b.setPointerCapture(e.pointerId)};b.onpointercancel=()=>src=null;
  b.onpointerup=e=>{if(!src||Math.hypot(src[0]-e.clientX,src[1]-e.clientY)<12)return;src=null;if(e.clientX<box.w&&e.clientY<box.h){add(kind,i,stage.point(e.clientX,e.clientY));b.dataset.drag='1';setTimeout(()=>delete b.dataset.drag,350)}}}
 function tools(){
+ editions.forEach(({name,id,silk:color})=>{
+   const g=tile(144);g.translate(72,72);g.scale(1.36,1.36);stitch(g,id,'#ffe0a2');
+   const button=control('sets',name,()=>{
+     undo??=tidyRoom(room);setRoom(edition(id));stage.load(room,'dress');refresh(null);sound.bloom(id);
+   },g);
+   button.style.setProperty('--fabric',silk[color]);button.setAttribute('aria-label',name+' · '+wishes[id][0]+' 세트 적용');
+ });
+ $('restore').onclick=()=>{if(undo){setRoom(undo);undo=null;stage.load(room,'dress');refresh(null)}};
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.for));
  silk.forEach((c,i)=>control('silk',fabrics[i],()=>{room.silk=i;refresh(null,true)}).style.setProperty('--silk',c));
  thread.forEach((c,i)=>{const b=control('hues',['금색','미색','산호색','민트','다홍','하늘색','자주','남색'][i],()=>{if(selection){const obj=room.items.includes(selection);selection[3]=obj?(selection[3]===i+1?0:i+1):i;refresh(selection,obj)}});const dot=document.createElement('i');dot.style.backgroundColor=c;b.append(dot)});
@@ -129,13 +192,13 @@ function touch(el){let pts=new Map(),drag,dist=0,moved=false,multi=false;
  const hit=stage.point(x,y),a=mode==='dress'&&line===-1?pick(hit):null;moved=false;
  drag={x,y,a,offset:a&&a.length>6?[delta(a[1],hit.uv[0]),a[2]-hit.uv[1]]:null,path:mode==='dress'&&line>=0&&hit.uv?[line,...hit.uv,[0,4,3][line],4,0,128,128]:null};
  };
- el.onpointermove=e=>{if(!pts.has(e.pointerId)||!drag)return;const {clientX:x,clientY:y}=e;pts.set(e.pointerId,{x,y});if(pts.size>1){const next=gap();if(dist&&next)stage.magnify(next/dist);dist=next;return}
+ el.onpointermove=e=>{if(!stage||!pts.has(e.pointerId)||!drag)return;const {clientX:x,clientY:y}=e;pts.set(e.pointerId,{x,y});if(pts.size>1){const next=gap();if(dist&&next)stage.magnify(next/dist);dist=next;return}
  if(multi)return;let dx=x-drag.x,dy=y-drag.y;if(!moved&&Math.hypot(dx,dy)<(mode==='sealed'?10:6))return;moved=true;drag.x=x;drag.y=y;let a=drag.a,p=drag.path;
  if(a){$('tool').classList.add('away');const h=stage.point(x,y);if(drag.offset&&h.uv)h.uv=[(h.uv[0]+drag.offset[0]+256)%256,clamp(h.uv[1]+drag.offset[1],28,164)];moveTo(a,h);if(room.items.includes(a))stage.objects();else stage.paint(room,a)}
  else if(p){const h=stage.point(x,y);if(h.uv&&p.length<166){let u=128+delta(h.uv[0],p[1]),v=clamp(h.uv[1]-p[2]+128);if(Math.hypot(u-p.at(-2),v-p.at(-1))>1){p.push(u,v);stage.paint({...room,paths:[...room.paths,p]},null)}}}
  else stage.move(-dx*.009,dy*.004)
  };
- el.onpointerup=el.onpointercancel=e=>{pts.delete(e.pointerId);$('tool').classList.remove('away');if(!drag)return;
+ el.onpointerup=el.onpointercancel=e=>{pts.delete(e.pointerId);$('tool').classList.remove('away');if(!drag||!stage)return;
  if(pts.size)return;
  if(!multi&&e.type==='pointerup'){
  if(mode==='sealed'){if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)open()}
@@ -148,7 +211,10 @@ function touch(el){let pts=new Map(),drag,dist=0,moved=false,multi=false;
  el.onwheel=e=>{if(mode==='dress'||mode==='sealed'){e.preventDefault();stage.magnify(Math.exp(-e.deltaY*.001))}}
 }
 $('hit').onclick=e=>{if(!e.detail&&mode==='sealed')open()};
-function fallback(){stage=null;app.classList.add('flat');$('stage').replaceChildren();$('start').textContent='편지 쓰기';$('redo').hidden=true;$('home').querySelector('p').textContent='3D가 지원되지 않아 미리 꾸민 주머니에 편지를 담아요.'}
-try{stage=scene($('stage'),calm);tools();touch($('stage'));touch($('hit'));stage.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stage.canvas.addEventListener('webglcontextrestored',()=>stage.refresh(),{once:true})})}catch(e){console.info('3D 미지원',e.message);fallback()}
+function fallback(){stage=null;app.classList.add('flat');$('stage').replaceChildren();$('start').textContent='편지 쓰기';$('redo').hidden=true;$('mute').hidden=typeof AudioContext==='undefined'&&!window.webkitAudioContext;normalIntro.splice(0,normalIntro.length,document.createTextNode('3D가 지원되지 않아 미리 꾸민 주머니에 편지를 담아요.'));intro.replaceChildren(...normalIntro)}
+try{stage=scene($('stage'),calm);tools();touch($('stage'));touch($('hit'));stage.canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();stage.stop();fallback();
+ if(mode==='sealed')open();else if(mode==='read'&&!$('skip').hidden)$('skip').click();else if(mode==='dress')go('write');else fit();
+},{once:true})}catch(e){console.info('3D 미지원',e.message);fallback()}
 route();$('stage').classList.add('on');$('wait').classList.add('off');sound.prepare();
 window.card={get stage(){return stage},get screen(){return mode},get draft(){return draft()},sound,decode,encode};

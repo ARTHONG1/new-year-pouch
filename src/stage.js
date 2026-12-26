@@ -41,7 +41,8 @@ export function scene(el,calm){
  function paint(r,a){room=r;selected=a;const wish=mode!=='dress'&&r.wishes?.[0];body.paint(r,a,wish);ram.place(r,mode==='home'||!!wish);dirty=true}
  function objects(){renderer.shadowMap.needsUpdate=true;clear(items);for(const a of room.items){const object=prop(a),[x,z]=place(a);object.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});items.add(object);shadow(items,sm,x,z,.97*object.scale.x,.76*object.scale.x);
  if(a===selected){let o=add(items,new T.RingGeometry(.28,.3,40),new T.MeshBasicMaterial({color:0xffecaf,side:T.DoubleSide}),x,.017,z);o.rotation.x=-PI/2}}dirty=true}
- function draw(now){requestAnimationFrame(draw);if(document.hidden||!room||!area||!area.h||!area.w)return;
+ let frame;
+ function draw(now){frame=requestAnimationFrame(draw);if(document.hidden||!room||!area||!area.h||!area.w)return;
  const t=calm?0:now/1000,e=opening?calm?5:(now-opening)/1000:0;
  if(!dirty&&(calm||e>3.3||mode==='write'||mode==='done'||now-last<(touch&&!opening?28:15)))return;
  if(!dirty&&now-last>44&&now-last<180&&limit<3&&++slow>=20){limit++;slow=0}last=now;dirty=false;
@@ -67,8 +68,8 @@ export function scene(el,calm){
  lens.aperture.value=yard?.004:mode==='dress'?.011:.022;
  lens.render(t)
  }
- requestAnimationFrame(draw);
- return {point,paint,objects,thumbnail,get angle(){return angle},get quality(){return limit},get canvas(){return canvas},
+ frame=requestAnimationFrame(draw);
+ return {stop(){cancelAnimationFrame(frame);renderer.dispose()},point,paint,objects,thumbnail,get angle(){return angle},get quality(){return limit},get canvas(){return canvas},
  move(a,b=0){if(!calm)body.tug(a);angle=(angle+a+3*PI)%TAU-PI;tilt=clamp(tilt+b,.06,.65);dirty=true},magnify(f){zoom=clamp(zoom*f,.68,1.68);dirty=true},
  fit(v){area=v;dirty=true},zone(v){zone=v;zoom=1;dirty=true},
  load(r,m){body.reset();mode=m;opening=0;angle=0;zoom=1;tilt=.197;paint(r,null);objects()},
