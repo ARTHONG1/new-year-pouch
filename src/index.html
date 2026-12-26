@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>2027 정미년 · 새해 복주머니</title>
 <meta name="description" content="비단 복주머니에 자수를 놓고, 소중한 사람에게 새해 편지를 전하세요.">
@@ -188,6 +189,11 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 #keep:disabled{opacity:.8;text-decoration:none}#print{border-radius:4px;box-shadow:0 4px 15px #5023194a}
 #spoken{white-space:pre-wrap;overflow-wrap:anywhere}#hello{overflow-wrap:anywhere}
 #app.flat #read{--hanji:linear-gradient(108deg,#efdbb5,#fff6de 36%,#f9ebcb 84%,#e8ce9f)}
+#returnGift:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-inline:12px}
+#returnGift small{flex-basis:100%;margin:0;word-break:keep-all}#returnGift button{padding:0 14px;font-size:15px;white-space:nowrap}
+#returnGift #village{min-height:46px;background:linear-gradient(115deg,#13383e,#215958,#15383d);color:#fff2cf;border-radius:6px;box-shadow:inset 0 0 0 3px #163d3b,inset 0 0 0 4px #e5bf82,0 4px 9px #74301833}
+#village:after{content:' ↗';color:#efce92}
+@media(max-width:390px){#returnGift button{padding:0 10px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -220,7 +226,7 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
       <header><div class="ram imprint"></div><small>2027 정미년 · 붉은 양의 해</small><h2>새해 복 많이 받으세요</h2></header>
       <div id="wishes" hidden></div>
       <div id="spoken" aria-live="polite"></div>
-      <div id="returnGift" hidden><button type="button" id="reply">답장 쓰기</button><small>새 복주머니에 담아 직접 보내세요.</small></div>
+      <div id="returnGift" hidden><button type="button" id="reply">답장 쓰기</button><button type="button" id="village">새해마을로 떠나기</button><small>마을에는 복과 비단색, 대표 자수만 가져가요.</small></div>
       <div id="souvenir" hidden><button id="keep" type="button"></button><button type="button" id="sendPrint" hidden>그림만 공유</button><span id="privacy" role="status"></span><img id="print" alt="2027년 정미년 첫빛 기념 그림" hidden></div>
       <canvas id="hills" width="1080" height="160" aria-hidden="true"></canvas>
     </article>

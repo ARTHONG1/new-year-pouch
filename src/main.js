@@ -1,3 +1,4 @@
+import {departure,fromVillage} from './bridge.js';
 import {chooser,imprint} from './wishes.js';
 import {stationery,reveal} from './newyear.js';
 import {scene} from './stage.js';
@@ -28,9 +29,10 @@ function loadSlot(id){
  setRoom(saved||{...blank(),wishes:[5]});fields.forEach((k,i)=>$(k).value=saved?data.text[i]:'');
 }
 loadSlot(history.state?.slot);
+const newSlot=()=>':'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 function fresh(reply){
  if(mode!=='read'||preview)return;
- const id=got.room.wishes?.[0];loadSlot(':'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+ const id=got.room.wishes?.[0];loadSlot(newSlot());
  if(reply){$('to').value=got.from;setRoom(edition(id===5?2:id===2?10:5))}
  save();go(reply||!stage?'write':'dress');
 }
@@ -89,7 +91,17 @@ function open(){show('read');stage?.open();const {to,from,text}=got;
  $('note').setAttribute('aria-hidden','true');cancelReveal=reveal(stage,sound,calm||!stage,readMore,got.room.wishes?.[0]);
 }
 const intro=$('home').querySelector('p'),normalIntro=Array.from(intro.childNodes);
-function route(){intro.replaceChildren(...normalIntro);if(location.hash){const d=decode(location.hash);if(d)return sealed(d);$('home').querySelector('p').textContent='링크가 잘렸어요. 보낸 분에게 다시 받아 주세요.'}
+function route(){intro.replaceChildren(...normalIntro);if(location.hash){
+ const gift=fromVillage(location.hash);
+ if(gift){
+   loadSlot(newSlot());setRoom(gift);save();
+   const id=stage?'dress':'write';
+   // Consume only the bridge entry, not the received letter or the previous editor.
+   try{history.replaceState({id,slot},'',location.pathname)}catch{}
+   show(id);if(stage)$('tip').textContent='새해마을에서 담아 온 복 · 자유롭게 꾸며 보세요';
+   return;
+ }
+ const d=decode(location.hash);if(d)return sealed(d);$('home').querySelector('p').textContent='링크가 잘렸어요. 보낸 분에게 다시 받아 주세요.'}
  if(slot!==(history.state?.slot||''))loadSlot(history.state?.slot);
  let id=history.state?.id;if(id==='done'&&!draft().text)id='write';show(id==='dress'&&!stage?'write':['dress','write','done'].includes(id)?id:'home')}
 addEventListener('popstate',route);addEventListener('hashchange',route);
@@ -110,6 +122,11 @@ $('write').querySelector('form').onsubmit=e=>{
 };
 $('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview);$('mine').onclick=()=>preview==='demo'?show('home'):preview?show('done'):fresh(false);
 $('reply').onclick=()=>fresh(true);
+$('village').onclick=()=>{
+ if(mode!=='read'||preview||!got)return;
+ const root=['localhost','127.0.0.1'].includes(location.hostname)?`http://${location.hostname}:5182/`:'https://arthong1.github.io/new-year-village/';
+ location.assign(root+departure(got.room));
+};
 $('share').onclick=async()=>{
  const url=shared,button=$('share');if(button.disabled||mode!=='done')return;button.disabled=true;
  try{

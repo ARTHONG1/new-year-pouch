@@ -50,7 +50,7 @@ export const sound = {
   start() { if (!on || document.hidden || this.playing) return; try { this.prepare(); make(); clearTimeout(hush); quiet(true); ac.resume()?.catch?.(() => {}); lay(); } catch (e) { console.info('소리를 낼 수 없음', e?.message); } },
   toggle() {
     on = !this.playing; clearTimeout(hush); if (on) this.start(); if (!ac) return; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, .08);
-    if (!on) hush = setTimeout(() => { quiet(false); ac.suspend(); }, 500); this.changed();
+    if (!on) hush = setTimeout(() => { quiet(false); ac.suspend()?.catch?.(() => {}); }, 500); this.changed();
   },
   paper() { try { this.start(); if (!on || !ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buffer(waves().paper); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .6; g.gain.value = .22; s.connect(f); f.connect(g); g.connect(fx); s.start(); } catch { /* 소리가 없어도 카드는 열린다 */ } },
   bloom(id) {
@@ -69,5 +69,5 @@ export const sound = {
 };
 const wake = e => { if (!on || sound.playing || e?.target?.closest?.('#mute') || navigator.userActivation && !navigator.userActivation.isActive) return; sound.start(); };
 for (const t of ['pointerup', 'touchend', 'mousedown', 'click', 'keydown']) document.addEventListener(t, wake, { capture: true, passive: true });
-const back = () => { if (!ac) return; if (document.hidden) { quiet(false); ac.suspend(); } else if (on) sound.start(); };
+const back = () => { if (!ac) return; if (document.hidden) { quiet(false); ac.suspend()?.catch?.(() => {}); } else if (on) sound.start(); };
 document.addEventListener('visibilitychange', back); addEventListener('pageshow', back);
