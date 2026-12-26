@@ -53,6 +53,15 @@ export const sound = {
     if (!on) hush = setTimeout(() => { quiet(false); ac.suspend(); }, 500); this.changed();
   },
   paper() { try { this.start(); if (!on || !ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buffer(waves().paper); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .6; g.gain.value = .22; s.connect(f); f.connect(g); g.connect(fx); s.start(); } catch { /* 소리가 없어도 카드는 열린다 */ } },
+  bloom(id) {
+    if (!this.playing) return;
+    try {
+      const chord = tones(), keys = [];
+      for (let n=69; n<=91; n++) if (chord.includes(n%12)) keys.push(n);
+      const order = id===2 ? [2,4,1,3] : id===5 ? [3,1,4,2] : [0,1,3,4];
+      order.forEach((k,i)=>pluck(keys[k],ac.currentTime+[.01,.16,.47,.86][i],.052-i*.006));
+    } catch { /* 소리가 없어도 편지는 열린다 */ }
+  },
   /** 글이 드러나는 순간의 종소리. 지금 울리는 화음에 맞춘다 */
   chime() { try { if (!this.playing) return; const t = tones(), at = ac.currentTime + .01; for (let m = 72, i = 0; i < 8; m++) if (t.includes(m % 12)) { pluck(m, at + i * .05, .1 - i * .007); i++; } } catch { /* 위와 같다 */ } },
   /** 지금 스피커로 나가는 소리의 크기 */

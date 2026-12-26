@@ -8,6 +8,7 @@ export const skies=['첫 일출','눈 오는 밤','새해 불꽃'],lines=['금�
 export const blank=()=>({silk:0,sky:0,lights:0,marks:[],paths:[],items:[]});
 export const sample=()=>({...blank(),lights:6,marks:[[0,128,95,0,7,0],[12,91,84,0,4,0],[12,165,85,0,4,0],[5,104,116,1,2,0],[5,152,116,1,2,0],[20,0,95,0,8,0]],items:[[13,31,89,0,4,1],[5,214,151,0,4,0],[1,203,184,0,3,0],[17,55,185,0,3,0]]});
 export const scale=i=>2**((i-4)/4);
+export const wishes={2:['건강','학 두 마리'],5:['행복','피어나는 매화'],10:['도전','첫 해돋이']};
 export function tidyRoom(r){
  const valid=(v,m)=>Number.isInteger(v)&&v>=0&&v<m, byte=v=>valid(v,256);
  if(!r||!valid(r.sky,3)||!valid(r.silk,8)||!valid(r.lights,7))throw Error('palette');
@@ -16,5 +17,7 @@ export function tidyRoom(r){
    return list.map(a=>{if(!Array.isArray(a)||!a.every(byte)||!valid(a[0],max)||!valid(a[3],list===r.items?9:8)||!valid(a[4],9)||!valid(a[5],16)||a.length%2||(path?(a.length<10||a.length>166):a.length!==6))throw Error('data');return a.slice()});
  };
  const paths=take(r.paths,24,3,true);if(paths.reduce((s,p)=>s+p.length,0)>1344)throw Error('threads');
- return {silk:r.silk,sky:r.sky,lights:r.lights,marks:take(r.marks,60,patterns.length),paths,items:take(r.items,20,18)};
+ const ids=r.wishes;
+ if(ids!==undefined&&(!Array.isArray(ids)||ids.length>3||new Set(ids).size!==ids.length||!Array.from(ids).every(x=>Number.isInteger(x)&&x in wishes)))throw Error('wishes');
+ return {...(ids?.length?{wishes:ids.slice()}:{}),silk:r.silk,sky:r.sky,lights:r.lights,marks:take(r.marks,60,patterns.length),paths,items:take(r.items,20,18)};
 }

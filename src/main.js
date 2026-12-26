@@ -1,3 +1,4 @@
+import {chooser,imprint} from './wishes.js';
 import {stationery,reveal} from './newyear.js';
 import {scene} from './stage.js';
 import {tile,stitch,TAU} from './art.js';
@@ -5,12 +6,13 @@ import {sound} from './audio.js';
 import {tidy,letter,chars,encode,decode} from './link.js';
 import {silk,thread,patterns,lines,fabrics,goods,skies,blank,sample,tidyRoom,scale} from './plan.js';
 const $=id=>document.getElementById(id),app=$('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let stage,mode,room=blank(),zone='tree',selection=null,line=-1,preview=false,got,shared='',cancelReveal,box;
+let stage,mode,room={...blank(),wishes:[5]},zone='tree',selection=null,line=-1,preview=false,got,shared='',cancelReveal,box;
 stationery();
 const fields=['to','from','text'],key='new-year-pouch:v1',clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
 function save(){try{sessionStorage.setItem(key,JSON.stringify({room,text:fields.map(i=>$(i).value)}))}catch{}}
 try{let o=JSON.parse(sessionStorage.getItem(key));if(o){room=tidyRoom(o.room);fields.forEach((k,i)=>$(k).value=o.text[i])}}catch{}
-const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room:stage?room:sample()});
+chooser(room,()=>{stage?.paint(room,null);save();queueFit()});
+const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room:stage||room.marks.length||room.items.length||room.paths.length?room:{...sample(),...(room.wishes?{wishes:room.wishes}:{})}});
 function readMore(){
  const note=$('note'),read=$('read'),active=read.classList.contains('shown');
  const long=active&&note.scrollHeight-note.clientHeight>3;
@@ -23,44 +25,47 @@ function fit(){
  const v=window.visualViewport,height=Math.round(v?.height||innerHeight);
  app.style.height=height+'px';app.style.top=(v?.offsetTop||0)+'px';app.style.setProperty('--available',height+'px');
  const w=app.clientWidth,h=app.clientHeight,entry=mode==='write'&&(h<435||innerHeight-h>105||w<600&&h<515);
- app.classList.toggle('full',entry);app.classList.toggle('compact',entry&&h<245&&w>510);
+ app.classList.toggle('full',entry);app.classList.toggle('typing',entry&&(h<300||innerHeight-h>105||document.activeElement?.matches('#write input,#write textarea')));app.classList.toggle('compact',entry&&h<245&&w>510);
  const sheet=$(mode)?.querySelector('.sheet'),b=sheet?.getBoundingClientRect(),wide=b&&b.left>1;
  if(b){app.style.setProperty('--panel',b.width+'px');box={x:0,y:0,w:wide?b.left:w,h:wide?h:b.top-app.getBoundingClientRect().top};$('look').style.bottom=(wide?10:b.height+8)+'px';
    if(entry&&sheet.contains(document.activeElement)){
      const target=document.activeElement.getBoundingClientRect();if(target.bottom>b.bottom-4)sheet.scrollTop+=target.bottom-b.bottom+4;else if(target.top<b.top+4)sheet.scrollTop+=target.top-b.top-4
    }
- }else if(mode==='home')box=w>=h?{x:w*.36,y:0,w:w*.63,h}:{x:0,y:0,w,h:Math.max(h*.55,h-$('start').parentElement.offsetHeight+74)};
+ }else if(mode==='home')box=w>=h?{x:w*.36,y:0,w:w*.63,h}:{x:0,y:0,w,h:Math.max(h*.55,h-$('start').closest('.foot').offsetHeight+74)};
  else box={x:0,y:0,w,h:Math.max(h*.64,h-$('hello').parentElement.offsetHeight+42)};
  if(mode==='read')readMore();stage?.fit(box)
 }
 let resizeId;
 function queueFit(){cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(fit)}
+$('write').addEventListener('focusin',queueFit);$('write').addEventListener('focusout',queueFit);
 addEventListener('resize',queueFit);window.visualViewport?.addEventListener('resize',queueFit);window.visualViewport?.addEventListener('scroll',queueFit);
 if(window.ResizeObserver){const ro=new ResizeObserver(queueFit);for(const el of document.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
 for(const [id,next] of [['to','from'],['from','text']])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$(next).focus()}};
 function show(id){cancelReveal?.();cancelReveal=null;mode=id;app.dataset.at=id;
  for(const l of document.querySelectorAll('.layer')){l.classList.toggle('on',l.id===id);l.inert=l.id!==id}
  $('read').classList.remove('unfold','glow','shown');$('after').classList.remove('on');$('spoken').replaceChildren();$('further').hidden=true;
- if(id!=='read')stage?.load(id==='home'?sample():id==='sealed'?got.room:room,id);
+ if(id!=='read'){imprint();stage?.load(id==='home'?{...sample(),wishes:[5]}:id==='sealed'?got.room:room,id)}
  if(id==='home')$('home').classList.add('landed');if(id==='dress')tab(zone);
  if(id==='write')count();if(id==='done'){
  shared=location.href.split('#')[0]+'#'+encode(draft());$('link').value=shared;$('link').hidden=true;$('said').textContent='링크를 가진 사람은 누구나 읽을 수 있어요.'}
  fit();document.fonts.ready.then(fit)
 }
 function go(id){history.pushState({id},'',location.href.split('#')[0]);show(id)}
-function sealed(data,test=false){got=data;preview=test;$('hello').textContent=data.from?`${data.from}님이 보낸 복주머니`:'새해 복주머니가 도착했어요';show('sealed');if(!stage)open()}
+function sealed(data,test=false){got=data;preview=test;$('hello').textContent=data.from?`${data.from}${data.from.endsWith('님')?'':'님'}이 보낸 복주머니`:'새해 복주머니가 도착했어요';show('sealed');if(!stage)open()}
 function open(){show('read');stage?.open();const {to,from,text}=got;
- $('mine').textContent=preview?'돌아가기':'나도 만들기';$('note').scrollTop=0;
+ imprint(got.room.wishes);
+ $('mine').textContent=preview==='demo'?'처음으로':preview?'돌아가기':'나도 만들기';$('note').scrollTop=0;
  const note=$('spoken');note.classList.toggle('long',chars(text).length>78);if(to){let n=document.createElement('b');n.textContent=to+'에게';note.append(n)}note.append(document.createTextNode(text));if(from){let n=document.createElement('em');n.textContent=from+' 드림';note.append(n)}
- $('note').setAttribute('aria-hidden','true');cancelReveal=reveal(stage,sound,calm||!stage,readMore);
+ $('note').setAttribute('aria-hidden','true');cancelReveal=reveal(stage,sound,calm||!stage,readMore,got.room.wishes?.[0]);
 }
 function route(){if(location.hash){const d=decode(location.hash);if(d)return sealed(d);$('home').querySelector('p').textContent='링크가 잘렸어요. 보낸 분에게 다시 받아 주세요.'}
  let id=history.state?.id;if(id==='done'&&!draft().text)id='write';show(id==='dress'&&!stage?'write':['dress','write','done'].includes(id)?id:'home')}
 addEventListener('popstate',route);addEventListener('hashchange',route);
+$('demo').onclick=()=>sealed({to:'우리 반 친구들',from:'선생님',text:'발표가 끝날 때마다 가장 먼저 박수를 쳐 주던 너희가 생각나.\n\n덕분에 작은 목소리도 교실 끝까지 닿을 수 있었어. 새해에도 서로에게 그런 친구가 되어 주자.',room:{...sample(),sky:1,wishes:[5,2,10]}},'demo');
 $('start').onclick=()=>go(stage?'dress':'write');$('next').onclick=()=>go('write');$('prev').onclick=()=>go(stage?'dress':'home');
 function count(){const n=chars($('text').value).length;$('count').textContent=n+' / 200';let msg=n>200?'200자까지 써 주세요':fields.slice(0,2).some(k=>chars($(k).value.trim()).length>12)?'이름은 12자까지':'';$('warn').textContent=msg;return !msg}
 fields.forEach(k=>$(k).oninput=()=>{count();save()});$('write').querySelector('form').onsubmit=e=>{e.preventDefault();if(!count())return;if(!draft().text.replace(/[\s\u200b-\u200d\ufeff]/g,'')){$('warn').textContent='편지를 써 주세요';return}go('done')};
-$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview);$('mine').onclick=()=>preview?show('done'):go(stage?'dress':'write');
+$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview);$('mine').onclick=()=>preview==='demo'?show('home'):preview?show('done'):go(stage?'dress':'write');
 $('share').onclick=async()=>{
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'2027 정미년 · 붉은 양의 해, 새해 복 많이 받으세요!',url:shared});return}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(shared);$('said').textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.'}catch{$('said').textContent='아래 주소를 복사해 보내세요.';$('link').hidden=false;$('link').select();fit()}

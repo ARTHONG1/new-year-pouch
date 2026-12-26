@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{URL}}">
 <meta property="og:title" content="새해 복주머니가 도착했어요">
-<meta property="og:description" content="붉은 양의 해, 새해 복 많이 받으세요. 매듭을 풀면 한지 편지가 펼쳐집니다.">
-<meta property="og:image" content="{{URL}}og.jpg?v=2027">
+<meta property="og:description" content="붉은 양의 해, 새해 복 많이 받으세요. 매듭을 풀면 새해 첫빛과 한지 편지가 펼쳐집니다.">
+<meta property="og:image" content="{{URL}}og.jpg?v=firstlight-27">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -159,13 +159,26 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 @media(min-aspect-ratio:1/1) and (max-height:550px){#dress .sheet,#write .sheet,#done .sheet{width:min(56vw,max(310px,48vw));padding:3px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 10px;justify-content:flex-start}#dress .row{padding-top:2px}#dress #tool{margin-bottom:0}#dress #tabs{margin-bottom:2px}#dress .shelf.on{margin-bottom:0}#dress #tip{display:none}#write .main,#done .line,#done .main{height:44px}#done h2{font-size:17px}#done p{margin:2px 0 4px;font-size:14px}#home .signature{margin-bottom:5px}#home h1{font-size:clamp(22px,7.1vh,35px)}#home .label{font-size:12px}#home .signature .seal{width:30px;height:30px}#home #start{min-width:0;padding:0 14px;min-height:44px;font-size:15px}#home p{font-size:12px}}
 @media(min-aspect-ratio:1/1) and (max-width:620px){#dress #tool.on{grid-template-columns:46% 54%}#dress #tool button,#dress #tool #sizes button{min-width:36px;font-size:13px;width:36px}#dress #sizes output{font-size:11px}#dress #hues i{width:20px;height:20px}#dress #silk button:before{width:21px}#left{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#read #note,#read,#after{transition:none!important}}
+.entry{display:flex;gap:12px;justify-content:center;align-items:center}#demo{height:48px;font-size:15px;padding:0 12px;color:#ffdfac;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:800px){#home #start{min-width:0;padding:0 16px;font-size:16px}.entry{gap:6px}#demo{padding:0 6px;font-size:14px}}
+@media(max-width:515px),(max-height:480px){#home #start{font-size:15px;padding:0 12px}#demo{font-size:13px}}
+#bless{flex:none;margin:0 0 14px;color:#772c20}#bless>div{display:flex;align-items:center;justify-content:space-between;font-size:14px}#bless span{font-size:12px;color:#785940}
+#choices{gap:6px;margin-top:7px}#choices button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;height:46px;background:#fffbef80;color:#62341f;border:1px solid #ab784866;border-radius:6px;white-space:nowrap;padding:0 2px;font-size:15px}
+#choices small{font-size:12px}#choices button[aria-pressed=true]{color:#fff2ca;background:#82291c;border-color:#752414;box-shadow:inset 0 0 0 2px #e5b37663}
+#choices canvas,#wishes canvas{width:28px;height:28px}#app.typing #bless,#app.full[data-at=write] #mute{display:none}#app:not(.typing).full #write .row{position:sticky;bottom:0}#write .sheet{justify-content:safe center}
+@media(max-height:435px){#bless{margin:0 0 5px}#choices{margin-top:2px}#app.full:not(.typing) #write textarea{height:clamp(56px,calc(var(--available) - 264px),117px)}}
+@media(max-width:360px){#choices button{font-size:14px;gap:3px}#bless>div{font-size:13px}#bless span{font-size:11px}}
+#dawn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wishes,#wishes span{display:flex;align-items:center;justify-content:center;gap:6px}#wishes{gap:16px;color:#7a2a1c;margin:0 auto 14px;font-size:15px;font-weight:bold}
+#souvenir{text-align:center;padding:8px 18px 0;color:#703b23}#keep{min-height:44px;color:#892a1c;font-size:15px;font-weight:bold;padding:0 14px;text-decoration:underline;text-underline-offset:4px}#privacy{display:block;font-size:12px}#print{margin:10px auto;width:min(85%,300px);display:block;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+@media(max-height:480px){#wishes{margin-bottom:6px}#wishes canvas{width:21px;height:21px}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
   <div id="wait" role="status"><i></i>비단에 복을 수놓고 있어요<small>새해 복 많이 받으세요</small></div>
-  <section id="home" class="layer"><div class="foot"><div class="signature"><div class="seal ram"></div><small class="label">2027 정미년 · 붉은 양의 해</small></div><h1>당신에게 <br><strong>복</strong>을 보냅니다</h1><p>비단 복주머니에 마음을 수놓아<br>소중한 사람에게 새해 편지를 건네세요.</p><button id="start" class="main">복주머니 꾸미기</button></div></section>
+  <section id="home" class="layer"><div class="foot"><div class="signature"><div class="seal ram"></div><small class="label">2027 정미년 · 붉은 양의 해</small></div><h1>당신에게 <br><strong>복</strong>을 보냅니다</h1><p>비단 복주머니에 마음을 수놓아<br>소중한 사람에게 새해 편지를 건네세요.</p><div class="entry"><button id="start" class="main">복주머니 꾸미기</button><button id="demo">첫빛 예시 보기</button></div></div></section>
   <section id="dress" class="layer"><p id="tip"></p>
     <div id="look"><button id="west" type="button" aria-label="왼쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M20 15c0-4-4-6-9-6H5m4-5L4 9l5 5"/></svg></button><button id="east" type="button" aria-label="오른쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 4-6 9-6h6m-4-5 5 5-5 5"/></svg></button></div>
     <div class="sheet"><div id="tabs"><button type="button" data-for="tree">주머니</button><button type="button" data-for="fire">등불</button><button type="button" data-for="yard">소품</button><button type="button" data-for="sky">하늘</button></div>
@@ -173,12 +186,14 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
       <div id="silk" aria-label="비단 색"></div><div id="tree" class="shelf"></div><div id="fire" class="shelf"></div><div id="yard" class="shelf"></div><div id="sky" class="shelf"></div>
       <div class="row"><span id="left" role="status"></span><button id="next" class="main" type="button">편지 쓰기</button></div></div></section>
   <section id="write" class="layer"><form class="sheet" novalidate>
+    <div id="bless"><div><b id="sceneName" role="status"></b><span>첫 번째가 대표 복</span></div><div id="choices" role="group" aria-label="선택한 순서대로 복 담기 · 다시 누르면 빼기"></div></div>
     <div class="names"><label>받는 사람<input id="to" autocomplete="off" enterkeyhint="next" placeholder="민지"></label><label>보내는 사람<input id="from" autocomplete="off" enterkeyhint="next" placeholder="지은"></label></div>
-    <label class="mid">메시지<textarea id="text" placeholder="붉은 양의 해에는 네가 바라는 일들이 하나씩 이루어지길 바라."></textarea></label>
+    <label class="mid">메시지<textarea id="text" placeholder="올해 고마웠던 순간을 한 줄 적어 보세요."></textarea></label>
     <div class="row"><button id="prev" type="button">이전</button><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">다 썼어요</button></div></form></section>
   <section id="done" class="layer"><div class="sheet"><h2>복주머니가 완성됐어요</h2><p id="said" role="status">링크를 가진 사람은 누구나 읽을 수 있어요.</p><input id="link" readonly hidden aria-label="복주머니 주소"><button id="share" class="main">복주머니 보내기</button><div class="row"><button id="preview" class="line">받는 화면 보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div></div></section>
   <section id="sealed" class="layer"><button id="hit" aria-label="복주머니 열기" aria-describedby="hello around"></button><div class="tip"><small class="year">2027 정미년 · 붉은 양의 해</small><b id="hello"></b><span class="opener">편지 열기</span><small id="around">옆으로 끌어 돌려 보세요</small></div></section>
   <section id="read" class="layer">
+    <canvas id="dawn" hidden aria-hidden="true"></canvas>
     <canvas id="goldDust" hidden aria-hidden="true"></canvas>
     <div id="packet" hidden aria-hidden="true">
       <div class="leaf center"><span>福</span></div><div class="leaf" id="north"></div><div class="leaf" id="south"></div>
@@ -187,7 +202,9 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
     <button id="skip" class="line" hidden>바로 읽기</button>
     <article id="note" tabindex="0" aria-label="정미년 새해 편지">
       <header><div class="ram imprint"></div><small>2027 정미년 · 붉은 양의 해</small><h2>새해 복 많이 받으세요</h2></header>
+      <div id="wishes" hidden></div>
       <div id="spoken" aria-live="polite"></div>
+      <div id="souvenir" hidden><button id="keep" type="button"></button><span id="privacy" role="status"></span><img id="print" alt="2027년 정미년 첫빛 기념 그림" hidden></div>
       <canvas id="hills" width="1080" height="160" aria-hidden="true"></canvas>
     </article>
     <div id="after"><button id="again" class="line">다시 열기</button><button id="further" hidden>더 읽기 ↓</button><button id="mine" class="main">나도 만들기</button></div></section>

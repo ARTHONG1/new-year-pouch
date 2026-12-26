@@ -6,13 +6,17 @@ const {sin,cos,PI}=Math,clamp=(a,x=0,y=1)=>Math.max(x,Math.min(a,y));
 const fade=x=>{let a=clamp(x);return a*a*(3-2*a)};
 import {lightRoom} from './studio.js';
 import {makePost} from './post.js';
+import {lamb} from './lamb.js';
 import {sack} from './silk.js';
 export function scene(el,calm){
- const renderer=new T.WebGLRenderer({antialias:false,alpha:true}),canvas=renderer.domElement;el.append(canvas);
+ const canvas=document.createElement('canvas');
+ const context=canvas.getContext('webgl2',{alpha:true,antialias:false});
+ if(!context)throw Error('WebGL 2 미지원');
+ const renderer=new T.WebGLRenderer({canvas,context,antialias:false,alpha:true});el.append(canvas);
  const world=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.25,70),amb=new T.HemisphereLight(0xffeee0,0xac6550,1.19);
  const sun=new T.DirectionalLight(0xffebcc,2.1),rim=new T.DirectionalLight(0xffd289,3.8),light=new T.PointLight(0xff9a32,0,5);
  sun.position.set(-4,5,4);rim.position.set(2,3,-4);light.position.set(0,2.56,.34);world.add(sun,rim,amb,light);
- const sm=shade(),items=new T.Group(),base=new T.Group();world.add(items,base);tray(base,sm);const body=sack(world);
+ const sm=shade(),items=new T.Group(),base=new T.Group();world.add(items,base);tray(base,sm);const body=sack(world),ram=lamb(world,sm);
  const back=scenery(world),lens=makePost(renderer,world,cam),lighting=lightRoom(renderer,world,sun,rim,amb);
  base.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.receiveShadow=true});
  let room,mode,area,angle=0,tilt=.197,zoom=1,opening=0,startAngle=0,limit=0,slow=0,ratio=0,dirty=true,last=0,selected,zone='tree';
@@ -34,7 +38,7 @@ export function scene(el,calm){
    g.save();g.shadowColor='#7b321964';g.shadowOffsetY=8;g.shadowBlur=9;g.drawImage(canvas,-72,-72);g.restore();
    studio.remove(model);clear(model)
  }
- function paint(r,a){room=r;selected=a;body.paint(r,a);dirty=true}
+ function paint(r,a){room=r;selected=a;const wish=mode!=='dress'&&r.wishes?.[0];body.paint(r,a,wish);ram.place(r,mode==='home'||!!wish);dirty=true}
  function objects(){renderer.shadowMap.needsUpdate=true;clear(items);for(const a of room.items){const object=prop(a),[x,z]=place(a);object.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});items.add(object);shadow(items,sm,x,z,.97*object.scale.x,.76*object.scale.x);
  if(a===selected){let o=add(items,new T.RingGeometry(.28,.3,40),new T.MeshBasicMaterial({color:0xffecaf,side:T.DoubleSide}),x,.017,z);o.rotation.x=-PI/2}}dirty=true}
  function draw(now){requestAnimationFrame(draw);if(document.hidden||!room||!area||!area.h||!area.w)return;
@@ -56,7 +60,7 @@ export function scene(el,calm){
  cam.setViewOffset(W,H,Math.round(W/2-x-w/2),Math.round(H/2-y-h/2),W,H);
  cam.position.set(sin(a)*distance*cos(pitch),target+distance*sin(pitch),cos(a)*distance*cos(pitch));
  cam.lookAt(0,target,0);cam.updateMatrixWorld();
- back(t,a,room,area,W,H,cam,distance,focal,e);body.animate(t,e);lighting(room,t);
+ back(t,a,room,area,W,H,cam,distance,focal,e);body.animate(t,e);ram.tick(t,e);lighting(room,t);
  if(e>0&&e<2.12)renderer.shadowMap.needsUpdate=true;
  light.intensity=fade((e-1.02)/.54)*(10-7*fade((e-1.75)/.8));
  lens.focus.value=distance-(yard?.12:.81)+.45*fade(e/1.5);
@@ -65,10 +69,11 @@ export function scene(el,calm){
  }
  requestAnimationFrame(draw);
  return {point,paint,objects,thumbnail,get angle(){return angle},get quality(){return limit},get canvas(){return canvas},
- move(a,b=0){angle=(angle+a+3*PI)%TAU-PI;tilt=clamp(tilt+b,.06,.65);dirty=true},magnify(f){zoom=clamp(zoom*f,.68,1.68);dirty=true},
+ move(a,b=0){if(!calm)body.tug(a);angle=(angle+a+3*PI)%TAU-PI;tilt=clamp(tilt+b,.06,.65);dirty=true},magnify(f){zoom=clamp(zoom*f,.68,1.68);dirty=true},
  fit(v){area=v;dirty=true},zone(v){zone=v;zoom=1;dirty=true},
- load(r,m){mode=m;opening=0;angle=0;zoom=1;tilt=.197;paint(r,null);objects()},
+ load(r,m){body.reset();mode=m;opening=0;angle=0;zoom=1;tilt=.197;paint(r,null);objects()},
  open(){startAngle=angle;opening=performance.now();renderer.shadowMap.needsUpdate=dirty=true},
+ anchor(){const p=body.anchor().project(cam);return [(1+p.x)*el.clientWidth*.5,(1-p.y)*el.clientHeight*.5]},
  mouth(){const p=V(0,2.28,.23).project(cam);return [(1+p.x)*el.clientWidth*.5,(1-p.y)*el.clientHeight*.5]},
  finish(){opening=performance.now()-5000;renderer.shadowMap.needsUpdate=dirty=true},
  refresh(){renderer.shadowMap.needsUpdate=dirty=true}}

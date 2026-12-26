@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {tile,cloth,jacquard,rand,TAU} from './art.js';
+import {tile,cloth,jacquard,rand,TAU,stitch,circle} from './art.js';
 import {silk} from './plan.js';
 import {map,add,cord,V,ball,drum} from './props.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -53,7 +53,11 @@ function fabric(){
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=normalize(normal-tbn[0]*(bevel.x*.46+.027*warp+.048*gold*crossStitch)-tbn[1]*(bevel.y*.46+.019*weft));`)
     .replace('#include <opaque_fragment>',`outgoingLight*=occlusion*(gl_FrontFacing?1.:.23);
-      outgoingLight+=gold*vec3(.19,.084,.016)*(.85+.45*crossStitch);
+      vec3 viewDir=normalize(vViewPosition);
+      float rimThread=pow(1.-abs(clamp(dot(normal,viewDir),-1.,1.)),3.);
+      float flash=pow(max(dot(reflect(-viewDir,normal),normalize(vec3(.64,.56,.48))),0.),18.);
+      outgoingLight+=gold*vec3(.19,.084,.016)*(.85+.45*crossStitch+4.2*flash);
+      outgoingLight+=occlusion*rimThread*vec3(.16,.078,.04)*(.58+.42*jac);
       #include <opaque_fragment>`);
  };
  return {mat,paint(r,a){color.set(silk[r.silk]);cloth(g,r,a);embroidery.needsUpdate=true}}
@@ -85,10 +89,28 @@ export function sack(world){
    morph(edge(0),edge(1),mat)
  }
  const ties=[-1,1].map(sign=>knot(group,sign,brass,garnet,jade));
+ // A silk roundel on the knot, independent of the sender's editable embroidery.
+ const face=tile(256),texture=map(face),holder=ties[1].bow;
+ const token=add(holder,new T.CircleGeometry(.151,56),new T.MeshStandardMaterial({map:texture,roughness:.4,metalness:.22}),0,.006,.29);
+ const rim=add(holder,new T.TorusGeometry(.15,.011,8,56),brass,0,.006,.29);
+ let motif,velocity=0,swing=0,last=0;
+ function paint(r,a,id){
+   f.paint(r,a);if(motif===id&&id)return;
+   motif=id;rim.visible=token.visible=!!id;if(!id)return;
+   face.save();face.translate(128,128);circle(face,0,0,131,'#7b1421');face.strokeStyle='#ffda80';face.lineWidth=3;circle(face,0,0,112);
+   face.scale(2.05,2.05);stitch(face,id,'#ffde85');face.restore();texture.needsUpdate=true
+ }
  group.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
- return {bag,paint:f.paint,animate(t,e){const q=smooth((e-1.07)/.79),p=smooth((e-.49)/.96);for(const m of modes)m.morphTargetInfluences[0]=q;
+ return {bag,paint,anchor:()=>token.getWorldPosition(V()),
+ reset(){last=swing=velocity=0},tug(a){velocity=Math.max(-3.4,Math.min(3.4,velocity-a*7))},
+ animate(t,e){
+   let dt=Math.min(.12,Math.max(0,t-last));last=t;
+   while(dt>0){const step=Math.min(dt,1/120);velocity-=(73*swing+5.7*velocity)*step;swing+=velocity*step;dt-=step}
+   const q=smooth((e-1.07)/.79),p=smooth((e-.49)/.96);for(const m of modes)m.morphTargetInfluences[0]=q;
    ties.forEach(({bow,pendant},i)=>{const s=i?1:-1;bow.position.set(s*.86*p,1.79-.22*q-.17*p,.46+.24*p);bow.rotation.z=-s*p*.37;bow.scale.x=1-.58*p;
-     pendant.rotation.z=-bow.rotation.z+s*(.025*sin(t*1.4+i)+.15*sin(p*PI))})}}
+     const release=Math.max(0,e-.78-i*.065);
+     pendant.rotation.z=-bow.rotation.z+s*(.025*sin(t*1.4+i)+.15*sin(p*PI)+.26*exp(-release*2.35)*sin(10*release))+swing*(1+i*.16);
+     pendant.rotation.x=.18*swing+.05*sin(t*1.9+i)*sin(p*PI)})}}
 }
 
 function knot(group,s,gold,red,jade){

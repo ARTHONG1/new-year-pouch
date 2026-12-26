@@ -1,6 +1,7 @@
-// Four original pentatonic phrases, each developed in four variations. Stereo PCM, generated in half-second chunks.
+// Five original pentatonic phrases, each developed in four variations. Stereo PCM, generated in half-second chunks.
 export const RATE=44100;
 const songs=[
+ ['매듭 사이로 첫빛',60,116,[0,1,3,0],['2.054.23','1.364.51','43.576.4','2.310...']],
  ['새해 첫 햇살',60,104,[0,2,4,1],['023.5.32','1.35.43.','6.53.201','2..10...']],
  ['복이 오는 길',62,124,[0,3,1,2],['303.4245','6.53.53.','241.0321','5.3.20..']],
  ['눈 내리는 한옥',55,82,[0,1,3,2],['2..3.5..','41..2.3.','6..5.2.1','0...1.0.']],
@@ -10,18 +11,18 @@ export function score(){let time=0;const events=[],chords=[];
  for(const [index,[name,root,bpm,bass,lines]] of songs.entries()){
  const step=30/bpm,note=i=>root+[0,2,4,7,9][i%5]+12*Math.floor(i/5);
  for(let bar=0;bar<16;bar++){
- const line=lines[bar%4],base=bass[bar%4],part=bar>>2,soft=index===2;
+ const line=lines[bar%4],base=bass[bar%4],part=bar>>2,soft=name==='눈 내리는 한옥';
  chords.push({name,at:time,tones:[0,2,3].map(n=>note(base+n)%12)});
  for(let j=0;j<8;j++){
  const at=time+j*step,add=(m,vol,kind,duration,pan,lag=0)=>events.push({at:at+lag,m,vol,kind,duration,pan});
  if(line[j]!=='.'){
  let degree=+line[j]+(part===1&&j>3?1:0);if(bar===15&&j>=4)degree=0;
- add(note(degree),soft?.108:.137,index===2||part===2?'air':'silk',step*(line[j+1]==='.'?3.8:2.1),.24);
- if((index===3||part===3)&&j%2===0)add(note(degree)+12,.042,'bell',1.82,-.3,.021);
+ add(note(degree),soft?.108:.137,soft||part===2?'air':'silk',step*(line[j+1]==='.'?3.8:2.1),.24);
+ if((index===4||index===0||part===3)&&j%2===0)add(note(degree)+12,.042,'bell',1.82,-.3,.021);
  }
  if(j===0||j===4)add(note(base)-12,.105,'low',step*5,-.12);
  if(j%2===1&&(!soft||j===3))add(note(base+[0,1,2,3][(j-1)/2]),.072,'silk',1.08,-.39,.017);
- if(index===1||index===3||part===1){if([0,3,6].includes(j))add(42,.075,'drum',.34,.08);else if(j===2||j===7)add(66,.047,'wood',.17,-.3)}
+ if(index===2||index===4||part===1){if([0,3,6].includes(j))add(42,.075,'drum',.34,.08);else if(j===2||j===7)add(66,.047,'wood',.17,-.3)}
  }time+=step*8;
  }}return {events:events.sort((a,b)=>a.at-b.at),chords,length:time}
 }

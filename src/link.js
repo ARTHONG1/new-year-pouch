@@ -15,16 +15,18 @@ const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\/
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const sum = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, '0'); };
 
-// Version 1. Keep the message entirely in the fragment. Bound both the raw and inflated sizes.
+// No wishes: original v1 bytes. Version 2 inserts a counted, ordered list before the decorations. Keep the message entirely in the fragment. Bound both the raw and inflated sizes.
 export function encode({to,from,text,room}){
  const r=tidyRoom(room), note=strToU8([tidy(to),tidy(from),letter(text)].join('\n'));
- const raw=Uint8Array.from([1,r.silk,r.sky,r.lights,...[r.marks,r.items,r.paths].flatMap(l=>[l.length,...l.flatMap(a=>[a.length,...a])]),...note]);
+ const raw=Uint8Array.from([r.wishes?2:1,r.silk,r.sky,r.lights,...(r.wishes?[r.wishes.length,...r.wishes]:[]),...[r.marks,r.items,r.paths].flatMap(l=>[l.length,...l.flatMap(a=>[a.length,...a])]),...note]);
  const zipped=deflateSync(raw,{level:9}), body='b'+b64(zipped);return body+sum(body);
 }
 export function decode(hash){try{
  const h=hash.replace(/^#/,''),body=h.slice(0,-2);if(h.length>9000||!/^b[\w-]+$/.test(body)||sum(body)!==h.slice(-2))return null;
- const raw=inflateSync(un64(body.slice(1)),{out:new Uint8Array(7000)});if(raw.length>=7000||raw[0]!==1)return null;
- let i=4;const many=()=>Array.from({length:raw[i++]},()=>{const n=raw[i++];if(i+n>raw.length)throw Error();return Array.from(raw.subarray(i,i+=n))});
- const room=tidyRoom({silk:raw[1],sky:raw[2],lights:raw[3],marks:many(),items:many(),paths:many()});
+ const raw=inflateSync(un64(body.slice(1)),{out:new Uint8Array(7000)});if(raw.length>=7000||![1,2].includes(raw[0]))return null;
+ let i=4,wishes;
+ if(raw[0]===2){const n=raw[i++];if(!n||n>3||i+n+3>raw.length)return null;wishes=Array.from(raw.subarray(i,i+n));i+=n}
+ const many=()=>Array.from({length:raw[i++]},()=>{const n=raw[i++];if(i+n>raw.length)throw Error();return Array.from(raw.subarray(i,i+=n))});
+ const room=tidyRoom({wishes,silk:raw[1],sky:raw[2],lights:raw[3],marks:many(),items:many(),paths:many()});
  const [to,from,...lines]=strFromU8(raw.subarray(i)).split('\n'),text=letter(lines.join('\n'));return text?{to:tidy(to),from:tidy(from),text,room}:null;
 }catch{return null}}

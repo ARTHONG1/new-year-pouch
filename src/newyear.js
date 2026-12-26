@@ -1,4 +1,5 @@
 import {rand,tile,TAU} from './art.js';
+import {landscape} from './dawn.js';
 import {ram} from './ram.js';
 
 // The same spiral horns appear as embroidery, lacquer seal and printer's mark.
@@ -38,13 +39,15 @@ export function stationery(){
 const clamp=t=>Math.max(0,Math.min(1,t));
 const smooth=t=>clamp(t)**2*(3-2*clamp(t));
 // A single clock drives the camera, creases, seal and particles. No stacked timers on replay.
-export function reveal(stage,sound,instant,readMore){
+export function reveal(stage,sound,instant,readMore,id){
  const el=id=>document.getElementById(id),read=el('read'),note=el('note'),skip=el('skip'),packet=el('packet'),wax=el('wax');
+ const dawn=el('dawn');let art=id&&!instant?landscape(dawn):null,ring=false;
  const canvas=el('goldDust'),g=canvas.getContext('2d'),r=rand(2027);
  let frame,active=true,w=0,h=0,cardH,center,scale,lit=false,broken=false,rustle=false;
  const flecks=Array.from({length:88},(_,i)=>({a:r()*TAU,d:.24+r()*.63,wait:r()*.52,life:1.1+r()*1.45,spin:r()*10-5,s:1+r()*3,petal:i%7===0}));
  function resize(){
    w=read.clientWidth;h=read.clientHeight;const d=Math.min(devicePixelRatio,1.65,Math.sqrt(1650000/(w*h)));
+   art?.resize(w,h);
    canvas.width=w*d;canvas.height=h*d;g.setTransform(d,0,0,d,0,0);
    cardH=note.offsetHeight;center=note.offsetTop+cardH/2;scale=Math.min(w,h);
    packet.style.width=note.offsetWidth+'px';packet.style.height=note.offsetHeight+'px';packet.style.top=note.offsetTop+'px'
@@ -62,22 +65,26 @@ export function reveal(stage,sound,instant,readMore){
      else {g.fillStyle=f.spin>0?'#ffcb5b':'#fff1bb';g.fillRect(-.68,-1.1,1.36,2.2);if(f.spin>3)g.fillRect(-2.3,-.18,4.6,.36)}g.restore()
    }
  }
- function stop(){active=false;cancelAnimationFrame(frame);skip.hidden=packet.hidden=canvas.hidden=true;skip.onclick=null;canvas.width=canvas.height=1}
+ function stop(){active=false;art=null;dawn.hidden=true;dawn.width=dawn.height=1;cancelAnimationFrame(frame);skip.hidden=packet.hidden=canvas.hidden=true;skip.onclick=null;canvas.width=canvas.height=1}
  function finish(){
    if(!active)return;stop();stage?.finish();read.classList.add('glow','unfold','shown');el('after').classList.add('on');
    note.removeAttribute('aria-hidden');note.scrollTop=0;readMore();note.focus({preventScroll:true});
    if(!instant&&!broken)sound.chime()
  }
  if(instant){finish();return stop}
- skip.hidden=canvas.hidden=false;skip.onclick=finish;resize();
+ dawn.hidden=!art;skip.hidden=canvas.hidden=false;skip.onclick=finish;resize();
  const start=performance.now();
  function tick(now){
-   if(!active)return;const t=(now-start)/1000;
+   if(!active)return;const elapsed=(now-start)/1000,t=elapsed-(art?4.12:0);
    if(t>=3.65){finish();return}
    if(w!==read.clientWidth||h!==read.clientHeight||note.offsetHeight!==cardH)resize();
-   if(t>.56&&!rustle){rustle=true;sound.paper()}
+   if(art){
+     art.frame(elapsed,id,stage.anchor());dawn.style.opacity=1-smooth((t-2.35)/1.23);
+     if(!ring&&elapsed>1.48){ring=true;sound.bloom(id)}
+   }
+   if(elapsed>.56&&!rustle){rustle=true;sound.paper()}
    if(t>1.05){
-     const [x,y]=stage.mouth();dust(t,x,y);
+     const [x,y]=art?[w*.5,h*.39]:stage.mouth();dust(t,x,y);
      if(t>1.38){
        const pop=smooth((t-1.38)/.66),forward=smooth((t-1.82)/.83),release=smooth((t-2.18)/.45);
        const size=.19+.45*pop+.36*forward;

@@ -1,0 +1,64 @@
+import {wishes} from './plan.js';
+import {tile,stitch,circle} from './art.js';
+import {landscape} from './dawn.js';
+const $=id=>document.getElementById(id);
+function badge(id){
+ const g=tile(128);g.translate(64,64);circle(g,0,0,63,'#86291c');g.lineWidth=2;g.strokeStyle='#eac172';circle(g,0,0,56);
+ stitch(g,id,'#ffedbb');g.canvas.setAttribute('aria-hidden','true');return g.canvas;
+}
+export function chooser(room,changed){
+ const buttons=[2,5,10].map(id=>{
+   const button=document.createElement('button');button.type='button';button.dataset.wish=id;
+   button.append(badge(id),wishes[id][0],document.createElement('small'));
+   button.onclick=()=>{
+     const list=room.wishes||[];
+     const ids=list.includes(id)?list.filter(i=>i!==id):[...list,id];
+     if(ids.length)room.wishes=ids;else delete room.wishes;
+     update();changed();
+   };
+   $('choices').append(button);return button;
+ });
+ function update(){
+   const ids=room.wishes||[];
+   for(const b of buttons){
+     const id=+b.dataset.wish,pos=ids.indexOf(id);
+     b.setAttribute('aria-pressed',pos>=0);b.lastChild.textContent=pos<0?'＋':pos+1;
+     b.setAttribute('aria-label',wishes[id].join(' · ')+(pos===0?' · 대표 복':pos>0?' · '+(pos+1)+'번째':''));
+   }
+   $('sceneName').textContent=ids.length?`첫빛 · ${wishes[ids[0]][1]}`:'기본 개봉 · 복을 골라 보세요';
+ }
+ update();
+}
+// A postcard has no access to the message, URL or either name.
+function postcard(ids){
+ const g=tile(1080,1440),scene=landscape(g.canvas);scene.resize(1080,1440,true);scene.frame(4.18,ids[0],[540,700],true);
+ g.strokeStyle='#ffe5a8';g.lineWidth=3;g.strokeRect(38,38,1004,1364);g.lineWidth=1;g.strokeRect(47,47,986,1346);
+ g.fillStyle='#fff0c6';g.textAlign='center';g.font='36px "Gowun Batang",serif';g.fillText('2027　·　정미년',540,173);
+ g.font='bold 73px "Gowun Batang",serif';g.fillText('새해 복 많이 받으세요',540,1078);
+ g.font='39px "Gowun Batang",serif';
+ ids.forEach((id,i)=>{const x=540+(i-(ids.length-1)/2)*222;g.drawImage(badge(id),x-54,1154,108,108);g.fillText(wishes[id][0],x,1321)});
+ return g.canvas;
+}
+export function imprint(ids=[]){
+ $('wishes').replaceChildren();$('souvenir').hidden=$('wishes').hidden=!ids.length;
+ $('keep').onclick=null;$('print').onload=null;$('print').removeAttribute('src');$('print').hidden=true;
+ for(const id of ids){const mark=document.createElement('span');mark.append(badge(id),wishes[id][0]);$('wishes').append(mark)}
+ if(!ids.length)return;
+ // Load the postcard glyphs up front, not during a mobile download gesture.
+ document.fonts?.load?.('36px "Gowun Batang"','2027　·　정미년건강행복도전').catch(()=>{});
+ document.fonts?.load?.('bold 73px "Gowun Batang"','새해 복 많이 받으세요').catch(()=>{});
+ $('keep').textContent='첫빛 그림 저장';$('privacy').textContent='이름과 편지는 그림에 담기지 않아요.';
+ $('keep').onclick=()=>{
+   const img=$('print');
+   try{
+     if(!img.hasAttribute('src')){
+       img.onload=()=>{$('note').scrollTop=$('note').scrollHeight};
+       const card=postcard(ids),data=card.toDataURL('image/png');card.width=card.height=1;
+       if(!data.startsWith('data:image/png'))throw Error('PNG');img.src=data;
+     }
+     img.hidden=false;$('privacy').textContent='저장되지 않으면 아래 그림을 길게 눌러 보세요.';
+     const link=document.createElement('a');link.href=img.src;link.download='2027-첫빛-'+wishes[ids[0]][0]+'.png';
+     document.body.append(link);link.click();link.remove();$('keep').textContent='그림 다시 저장';
+   }catch{$('privacy').textContent='그림을 만들지 못했어요. 다시 시도해 주세요.'}
+ };
+}
