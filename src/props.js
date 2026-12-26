@@ -11,12 +11,15 @@ export function clear(group){group.traverse(o=>{o.geometry?.dispose();if(o.mater
 export function shade(){const g=tile(128),a=g.createRadialGradient(64,64,1,64,64,64);a.addColorStop(0,'#160507ff');a.addColorStop(.6,'#1b060995');a.addColorStop(1,'#16090700');g.fillStyle=a;g.fillRect(0,0,128,128);const m=new T.MeshBasicMaterial({transparent:true,map:map(g),depthWrite:false});m.userData.keep=true;return m}
 export function shadow(p,m,x,z,w,h){const o=add(p,new T.PlaneGeometry(w,h),m,x,.004,z);o.rotation.x=-Math.PI/2;return o}
 export function tray(p,m){
- const g=tile(1024),r=rand(24);g.fillStyle='#652e20';g.fillRect(0,0,1024,1024);
+ const g=tile(1024),r=rand(24);g.fillStyle='#451c12';g.fillRect(0,0,1024,1024);
  for(let i=0;i<4000;i++){let v=r()*1040;g.beginPath();g.moveTo(0,v);for(let x=0;x<=1050;x+=12)g.lineTo(x,v+8*Math.sin(v*.013+x*.005)+3*Math.sin(v*.11-x*.022)+r());g.strokeStyle=r()>.5?'#ffc06c17':'#12050a33';g.lineWidth=r()*2;g.stroke()}
- const mat=new T.MeshStandardMaterial({map:map(g),roughness:.32});drum(p,mat,-.074,2.45,2.38,.145,64);drum(p,'#daa452',-.13,2.42,2.42,.029,64);drum(p,'#321714',-.216,2.38,2.25,.15,64);
- for(let i=0;i<10;i++)add(p,new T.BoxGeometry(.19,.86,.19),'#522018',1.98*Math.sin(i*TAU/10),-.68,1.98*Math.cos(i*TAU/10)).rotation.y=i*TAU/10;
- for(let radius of [2.26,2.31,2.438])add(p,new T.TorusGeometry(radius,.009,6,90),'#c4924e').rotation.x=Math.PI/2;
- shadow(p,m,0,0,3.4,2.45);
+ const elm=map(g),lacquer=new T.MeshPhysicalMaterial({map:elm,bumpMap:elm,bumpScale:.003,roughness:.43,clearcoat:.58,clearcoatRoughness:.28});
+ const metal=new T.MeshStandardMaterial({color:'#ce9044',roughness:.29,metalness:.86});
+ const turned=[[2.25,-.37],[2.26,-.32],[2.28,-.295],[2.35,-.28],[2.375,-.25],[2.33,-.225],[2.31,-.188],[2.38,-.14],[2.4,-.13],[2.43,-.096],[2.445,-.048],[2.44,.004],[2.42,.024],[2.393,.03],[2.369,.016],[2.356,0]];
+ add(p,new T.LatheGeometry(turned.map(a=>new T.Vector2(...a)),144),lacquer);
+ drum(p,lacquer,-.068,2.37,2.37,.134,128);drum(p,'#1e0d09',-.49,2.25,2.16,.375,120);
+ for(const [r,y,t] of [[2.441,-.024,.007],[2.389,-.14,.01],[2.35,-.28,.007],[2.257,-.34,.008],[2.27,0,.007],[2.21,0,.0035]])add(p,new T.TorusGeometry(r,t,8,160),metal,0,y,0).rotation.x=Math.PI/2;
+ shadow(p,m,0,0,3.65,2.64);shadow(p,m,0,0,2.47,1.82);
 }
 export function place(a){const x=(a[1]-128)/59,z=(a[2]-128)/59,l=Math.hypot(x,z),ratio=Math.max(1.3,Math.min(2.15,l))/(l||1);return l?[x*ratio,z*ratio]:[0,1.4]}
 export function prop(a){
@@ -30,10 +33,20 @@ export function prop(a){
  else if(k===2){for(let i=0;i<3;i++)box(i===1?red:C,(i-1)*.14,.068,0,.137,.12,.36)}
  else if(k===3||k===4){b(C,0,.145,0,.174,.15);b(jade,.04,.299,0,.11,.016,.04).rotation.y=.33;d(dark,.309,.017,.02,.045)}
  else if([6,12,13].includes(k)){
- const t=k===12;b(C,0,.237,0,.232,.25);d(C,.46,t?.18:.085,.11,.1);d(t?dark:gold,.514,t?.224:.093,t?.23:.093,.026);d(dark,.527,t?.16:.072,t?.16:.072,.013);
+ const t=k===12,porcelain=new T.MeshPhysicalMaterial({color:C,clearcoat:.75,clearcoatRoughness:.14,roughness:.27});
+ const silhouette=[[.096,0],[.1,.026],[.16,.064],[.224,.17],[.23,.25],[.196,.352],[.137,.417],[.086,.445],[.082,.49],[.094,.51],[.091,.525],[.078,.525],[.071,.497],[.072,.459]];
+ const profile=new T.SplineCurve(silhouette.map(([x,y])=>new T.Vector2(t&&y>.4?x+.078:x,y))).getPoints(52);
+ add(p,new T.LatheGeometry(profile,56),porcelain);d(dark,.45,t?.149:.074,t?.149:.074,.01);d(gold,.514,t?.174:.095,t?.174:.095,.005);
  if(k===13)for(let i=-1;i<=1;i++){
- const x=i*.29+.08,y=1.16-i*.14;cord(p,'#432018',[[0,.5,0],[x*.35,.78,i*.08],[x,y,0]],.012,8);
- for(let j=0;j<5;j++){let z=i*.03,xx=x*(1-j*.12),yy=y-j*.082;for(let h=0;h<5;h++)b(j%2?'#ff8b92':'#db2042',xx+Math.sin(h*1.257)*.042,yy+.041*Math.cos(h*1.257),z,.032,.031,.022);b(gold,xx,yy,z+.03,.016)}
+ const x=i*.265+.036,y=1.17-i*.14;
+ const path=[[0,.45,0],[x*.3,.68,i*.062],[x*.72,.84,i*.065],[x*.76,y-.132,.03],[x,y,0]];
+ cord(p,'#46231a',path,.008,14);
+ for(let j=0;j<6;j++){
+   const xx=x*(1-j*.115)+.085*Math.sin(i*7+j*4),yy=y-j*.068,z=.058*Math.cos(11*i+5*j);
+   cord(p,'#512121',[[x*(1-j*.13),yy-.085,0],[xx-.012,yy-.04,z],[xx,yy,z]],.004,5);
+   for(let h=0;h<5;h++){const a=h*1.257+j;let petal=b(j%2?'#ffb7ad':'#d31e3e',xx+Math.sin(a)*.034,yy+.033*Math.cos(a),z,.024,.029,.01);petal.rotation.set(.16*h,.28*i,-a)}
+   b(gold,xx,yy,z+.012,.011)
+ }
  }}else if(k===7){box('#b17347',0,.41,0,.02,.82,.02);box(white,0,.7,.01,.51,.63,.025);box(C,0,.94,.03,.51,.138,.021);b('#234062',0,.68,.04,.137,.137,.015);b(C,0,.724,.054,.128,.083,.015)}
  else if(k===8){for(let i=0;i<4;i++){let x=(i-1.5)*.113;let o=d(C,.05,.048,.048,.47);o.rotation.x=1.57;o.position.x=x;for(let z of [-.12,0,.12])for(let a of [-1,1])box(dark,x,.098,z,.062,.006,.01).rotation.y=a*.8}}
  else if(k===9||k===10){d(gold,.09,.136,.01,.18);d(C,.187,.136,.135,.04);d('#143d73',.22,.1,.12,.025);d(gold,.268,.032,.033,.1);if(k===10)for(let j=0;j<12;j++)cord(p,j%2?gold:C,[[0,.2,0],[j*.02-.12,.44,0],[j*.04-.22,.4+Math.sin(j)*.09,.11]],.013,8)}

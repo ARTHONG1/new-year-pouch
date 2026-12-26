@@ -19,8 +19,10 @@
 
 Node.js, npm, Python 3을 사용합니다. `npm ci` → `npm run build` → `npm run dev` 후 http://127.0.0.1:5186/ 에서 확인합니다. 소스를 변경한 뒤에는 다시 빌드합니다.
 
-- `src/stage.js`, `props.js`, `art.js`, `night.js`: Three.js 비단·매듭·소품과 Canvas 배경 및 자수.
+- `src/silk.js`, `art.js`: 주름의 닫힘·열림 형태, 직조 무늬, 금사 자수와 입체 매듭·술을 코드로 생성합니다.
+- `src/stage.js`, `studio.js`, `post.js`: 원근 카메라, 한지 창호의 반사광과 그림자, 심도와 빛 번짐을 처리합니다.
+- `src/props.js`, `night.js`: 소반과 소품, 하늘과 한옥, 등불을 그립니다. 렌더링에 외부 모델·텍스처가 필요하지 않습니다.
 - `src/main.js`, `index.html`, `plan.js`, `link.js`: 화면, 편집, 데이터 제한, 공유 주소. `audio.js`, `singer.js`, `song.js`: 브라우저에서 합성하는 창작 연주곡 4곡과 효과음.
 - `node tools/og.mjs`: 로컬 서버에서 공통 공유 이미지와 익명 예시 링크 코드를 생성합니다. 그림과 음악에 외부 이미지·음원 파일을 사용하지 않습니다.
-- `npm run check`: Chrome과 Playwright Core로 작성·미리보기·공유 분기(모의 API)·수신·화면 크기·3D 미지원 동작을 검사합니다. 실기기 메신저 검사는 별도입니다.
+- `npm run check`: Chrome과 Playwright Core로 작성·미리보기·공유 분기(모의 API)·수신·이전 버전 예시 링크·화면 크기·3D 미지원 동작을 검사합니다. 실기기 메신저 검사는 별도입니다.
 - GitHub Pages의 `main` 루트에 빌드 결과와 공통 이미지를 포함해 배포합니다. 공개 후 `URL0=https://arthong1.github.io/new-year-pouch/ npm run check`로 확인합니다. 의존성과 글꼴의 라이선스는 [licenses.txt](./licenses.txt)에 있습니다.

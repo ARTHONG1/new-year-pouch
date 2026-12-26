@@ -6,7 +6,7 @@ export const goods='떡국 약과 한과 귤 곶감 찻잔 달항아리 연 윷�
 export const skies=['첫 일출','눈 오는 밤','새해 불꽃'],lines=['금실','색실','매듭 줄'];
 // U wraps around the silk, V runs from the bottom to the rim. Yard coordinates use the entire tabletop.
 export const blank=()=>({silk:0,sky:0,lights:0,marks:[],paths:[],items:[]});
-export const sample=()=>({...blank(),lights:6,marks:[[0,128,95,0,7,0],[12,91,84,0,4,0],[12,165,85,0,4,0],[5,104,116,1,2,0],[5,152,116,1,2,0],[6,0,95,0,7,0]],items:[[13,40,117,0,6,0],[7,193,71,0,5,15],[5,199,168,0,4,0],[3,54,172,0,3,0],[1,71,187,0,3,0],[17,184,192,0,3,0]]});
+export const sample=()=>({...blank(),lights:6,marks:[[0,128,95,0,7,0],[12,91,84,0,4,0],[12,165,85,0,4,0],[5,104,116,1,2,0],[5,152,116,1,2,0],[6,0,95,0,7,0]],items:[[13,31,89,0,4,1],[5,214,151,0,4,0],[1,203,184,0,3,0],[17,55,185,0,3,0]]});
 export const scale=i=>2**((i-4)/4);
 export function tidyRoom(r){
  const valid=(v,m)=>Number.isInteger(v)&&v>=0&&v<m, byte=v=>valid(v,256);

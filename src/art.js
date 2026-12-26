@@ -1,4 +1,4 @@
-import {thread,silk,scale} from './plan.js';
+import {thread,scale} from './plan.js';
 export const TAU=Math.PI*2;
 export function tile(w,h=w){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 export function rand(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
@@ -24,27 +24,70 @@ const shapes=[
 ];
 export function stitch(g,k,col){
  g.save();g.lineJoin=g.lineCap='round';g.strokeStyle=col;g.lineWidth=k===0?6:4;
- if(k===0){g.lineWidth=2.1;circle(g,0,0,57);g.setLineDash([2,4]);circle(g,0,0,62);g.setLineDash([]);g.lineWidth=6}
- if(shapes[k])g.stroke(new Path2D(shapes[k]));else if(k===10){circle(g,0,0,22,col);for(let j=0;j<12;j++){g.rotate(TAU/12);g.fillRect(-2,28,4,11)}}else{
+ if(k===0){g.lineWidth=2.3;circle(g,0,0,53);circle(g,0,0,65);g.lineWidth=1.4;circle(g,0,0,50);
+ for(let i=0;i<32;i++){g.rotate(TAU/32);g.stroke(new Path2D('M-6 -54Q-6 -60 0 -63Q6 -60 6 -54M-3 -54Q-3 -58 0 -60Q3 -58 3 -54'));circle(g,0,-56,1.35,col)}
+ g.scale(.80,.86);g.lineWidth=7.65;g.lineJoin='miter';g.lineCap='square'}
+ if(shapes[k])g.stroke(new Path2D(shapes[k]));else if(k===10){circle(g,0,0,22,col);g.fillStyle=col;for(let j=0;j<12;j++){g.rotate(TAU/12);g.fillRect(-2,28,4,11)}}else{
  const n=k===4?9:5;for(let i=0;i<n;i++){g.rotate(TAU/n);g.beginPath();g.ellipse(0,24,k===4?10:14,17,0,0,TAU);g.stroke();g.fillStyle=col;g.fillRect(-1,14,2,14)}circle(g,0,0,7,col)}g.restore()
 }
-// Lavender shadows under closely woven brocade. The three repeating copies bridge the back seam.
+// A satin jacquard repeat, separate from the metallic embroidery mask.
+export function jacquard(){
+ const g=tile(512);g.fillStyle='#262626';g.fillRect(0,0,512,512);
+ g.strokeStyle='#a7a7a7';g.lineWidth=3;g.lineCap='round';
+ for(let j=0;j<=2;j++)for(let i=0;i<=2;i++){
+   g.save();g.translate(i*256,j*256);
+   for(let n=0;n<4;n++){
+     g.rotate(Math.PI/2);g.stroke(new Path2D('M0 -113C46 -111 87 -88 91 -53C96 -24 67 -20 62 -39C57 -60 80 -59 77 -44M40 -83C22 -85 16 -76 14 -62C31 -62 43 -73 40 -83Z'));
+     for(let a of [-1,1]){g.save();g.scale(a,1);g.stroke(new Path2D('M0 0Q-10 -22 0 -49C9 -43 21 -28 0 0M0 -120Q26 -121 27 -140Q14 -146 0 -120'));g.restore()}
+     g.rotate(Math.PI/4);g.stroke(new Path2D('M0 -7Q-26 -28 0 -83Q26 -28 0 -7L0 -70'));g.rotate(-Math.PI/4);
+   }circle(g,0,0,10,'#ddd');g.restore()
+ }
+ return g
+}
+// Compensate for the narrowing shoulder of the pouch before wrapping the round seal.
+// Use one reusable stamp; scan lines stay on the texture's pixel grid even when rotated.
+let seal;
+function medallion(g,color,turn,z,v,focus){
+ seal??=tile(432);
+ seal.clearRect(0,0,432,432);seal.save();seal.translate(216,216);seal.scale(3,3);seal.rotate(turn*TAU/16);
+ stitch(seal,0,color);
+ if(focus){seal.strokeStyle='#fff';seal.lineWidth=1.7;seal.setLineDash([5,4]);circle(seal,0,0,70)}
+ seal.restore();
+ const half=Math.round(115*z),taper=Math.min(1,Math.max(0,(v-36)/55))*z/1.68;
+ for(let i=-half;i<half;i++){
+   const t=(i+.5)/half,w=90*z*(1+taper*(.18*t*t-.29*t));
+   g.drawImage(seal.canvas,0,216*(1+i/half),432,216/half,-w,i,2*w,1)
+ }
+}
+// RGB = dyed thread, alpha = stitched relief. Untouched fabric remains transparent.
 export function cloth(g,r,focus){
- const W=g.canvas.width,H=g.canvas.height;g.fillStyle=silk[r.silk];g.fillRect(0,0,W,H);
- g.save();g.globalAlpha=.11;
- for(let i=0;i<22;i++)for(let j=0;j<10;j++){
-  g.save();g.translate((i+.5*(j%2))*W/22,j*H/9);g.scale(.94,.94);stitch(g,(i+j)%2?5:12,'#ffce85');g.restore();
- }g.restore();
- for(let y of [12,25,H*.799,H*.855,H*.91]){g.fillStyle='#521516';g.fillRect(0,y, W,8);g.fillStyle='#f8ba54';g.fillRect(0,y,W,5);g.fillStyle='#fff0b5';g.fillRect(0,y,W,1)}
- g.strokeStyle='#ffd77e';g.lineWidth=2.3;
- for(let i=-1;i<64;i++){let x=i*W/64;g.beginPath();g.moveTo(x,H*.857);g.lineTo(x+W/128,H*.804);g.lineTo(x+W/64,H*.857);g.stroke();circle(g,x+W/128,H*.839,4,'#ffdc88')}
- for(let a of [...r.paths,...r.marks]){
- const [k,u,v,c,s,turn]=a,x=u/256*W,y=H*(1-v/255),z=scale(s),color=thread[c];
- for(let offset of [-W,0,W]){
- g.save();g.translate(x+offset,y);g.rotate(turn*TAU/16);g.shadowColor='#3d060e';g.shadowBlur=4;g.shadowOffsetY=4;
- if(a.length>6){g.lineWidth=(k===2?12:7)*z;g.lineCap=g.lineJoin='round';g.strokeStyle=color;g.beginPath();
- for(let i=6;i<a.length;i+=2){let px=a[i]-128,py=a[i+1]-128;g.lineTo(px*W/256,-py*H/255)}g.stroke();g.lineWidth*=.32;g.shadowColor='transparent';g.strokeStyle='#fff7ca';g.setLineDash(k===2?[4,12]:[2,3]);g.stroke()}
- else{let m=(k===0?1.78:1.46)*z;g.scale(m,m*1.23);const grad=g.createLinearGradient(-30,-38,28,44);[color,'#fff5bb',color,'#fff2c6',color].forEach((b,i)=>grad.addColorStop(i/4,b));stitch(g,k,grad)}
- g.restore();if(focus===a){g.save();g.lineWidth=3;g.strokeStyle='white';g.setLineDash([10,8]);circle(g,x+offset,y,a.length>6?16:115*z);g.restore()}
- }}
+ const W=g.canvas.width,H=g.canvas.height;
+ g.clearRect(0,0,W,H);g.save();g.strokeStyle='#eeb963';g.lineWidth=3;
+ for(const y of [12,21,36,201,213,866,876,934,944]){g.fillStyle='#ecb65d';g.fillRect(0,y,W,y%2?2:4)}
+ for(let x=0;x<W;x+=32){
+   g.save();g.translate(x,880);g.stroke(new Path2D('M0 50V17H22V39H11V29M32 0H0M0 7H32V50'));g.restore();
+   g.fillStyle='#ffe89c';g.fillRect(x,27,16,3);
+ }
+ for(let x=0;x<=W;x+=128){g.save();g.translate(x,115);g.scale(.78,1.2);stitch(g,12,'#ffc573');g.restore()}
+ g.restore();
+ for(const a of [...r.paths,...r.marks]){
+   const [k,u,v,c,s,turn]=a,x=u/256*W,y=H*(1-v/255),z=scale(s),color=thread[c];
+   for(const offset of [-W,0,W]){
+     if(a.length===6&&Math.abs(x+offset-W/2)>W/2+370)continue;
+     g.save();
+     if(k===0&&a.length===6){
+       g.translate(x+offset,Math.round(y));medallion(g,color,turn,z,v,focus===a);g.restore();continue
+     }
+     g.translate(x+offset,y);g.rotate(turn*TAU/16);
+     if(a.length>6){
+       g.lineWidth=(k===2?12:7)*z;g.lineCap=g.lineJoin='round';g.strokeStyle=color;g.beginPath();
+       for(let i=6;i<a.length;i+=2)g.lineTo((a[i]-128)*W/256,-(a[i+1]-128)*H/255);
+       g.stroke();g.lineWidth*=.38;g.strokeStyle='#fff0a6';g.setLineDash(k===2?[4,12]:[2,3]);g.stroke()
+     }else{
+       const m=1.46*z;g.scale(m,m*1.5);
+       stitch(g,k,color);
+     }
+     if(focus===a){g.lineWidth=1.7;g.strokeStyle='#ffffff';g.setLineDash([5,4]);circle(g,0,0,a.length>6?16:50)}g.restore()
+   }
+ }
 }
