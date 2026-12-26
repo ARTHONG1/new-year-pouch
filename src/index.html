@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>모닥불과 트리가 있는 크리스마스 카드</title>
-<meta name="description" content="트리와 모닥불이 있는 겨울밤을 하나씩 직접 꾸미고, 카드를 적어 링크 하나로 보내세요.">
+<title>새해 복주머니 · 당신에게 복을 보냅니다</title>
+<meta name="description" content="비단 복주머니에 자수를 놓고, 소중한 사람에게 새해 편지를 전하세요.">
 <meta name="theme-color" content="#0b0604">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{URL}}">
-<meta property="og:title" content="크리스마스 카드가 도착했어요">
-<meta property="og:description" content="모닥불 옆에서 카드가 기다려요.">
+<meta property="og:title" content="새해 복주머니가 도착했어요">
+<meta property="og:description" content="매듭을 풀면 새해 편지가 펼쳐집니다.">
 <meta property="og:image" content="{{URL}}og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317402f'/%3E%3Cpath d='M16 5l7 10h-4l6 9H7l6-9H9z' fill='%23f0c67f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238f2533'/%3E%3Cpath d='M10 6h12l-3 6Q35 27 16 27Q-3 27 13 12Z' fill='%23f0c67f'/%3E%3C/svg%3E">
 <style>/*FONTS*/
-:root{--paper:#f6efe2;--ink:#2b211b;--gold:#e9c083;--green:#17402f;color-scheme:dark}
+:root{--paper:#f6efe2;--ink:#2b211b;--gold:#e9c083;--green:#8f2533;color-scheme:dark}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#0b0604;color:var(--paper);font-family:"Gowun Batang",serif;-webkit-tap-highlight-color:transparent;word-break:keep-all}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}#stage{position:absolute;inset:0;opacity:0;transition:opacity 1.1s}#stage.on{opacity:1}#stage canvas{display:block;width:100%!important;height:100%!important}
 button,input,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0}button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -38,27 +38,39 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 .sheet{max-height:100%;overflow:auto}#write .row{position:sticky;bottom:0;background:var(--paper)}#link{margin:0 0 12px;font-size:16px}[hidden]{display:none!important}
 .short .sheet{padding-top:8px;padding-bottom:8px;justify-content:flex-start}.short .sheet textarea{height:52px}.short #write .mid{margin:6px 0}.short .sheet .main{height:44px}.short .names label,.short .mid{font-size:13px}
 .flat{background:radial-gradient(70% 34% at 50% 58%,#c8641e66,#0000),radial-gradient(120% 70% at 50% 100%,#3a1a0c,#0000),linear-gradient(#0a1424,#120a08)}#plain{flex-direction:column;gap:18px;padding-top:68px}#plain article{flex:0 1 auto;min-height:0}
+
+#stage canvas{position:absolute;inset:0;touch-action:none}#stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 42%,transparent 38%,#1906174a 96%),linear-gradient(0deg,#13071c8c,transparent 32%)}
+#home .foot{background:linear-gradient(transparent,#1b0c14e6 41%,#150910);padding:80px 12px max(26px,env(safe-area-inset-bottom))}#home h1{font-size:clamp(27px,4.4vw,64px);line-height:1.26;letter-spacing:-.045em;text-shadow:0 3px 24px #1b0e15}#home .main{color:#601927;border:1px solid #ffe4ae;box-shadow:0 0 0 3px #5f3a30,0 0 0 4px #eac99470,0 6px 16px #120b0e80}#home .main:after{content:' →';padding-left:14px}
+#home p{line-height:1.7;margin:14px 0 23px;color:#fff3d9}#home .label{display:inline-block;color:#ffe5ad;letter-spacing:.22em;font-weight:700;margin:0 0 10px 8px}.seal{display:inline-block;border:1px solid #fdd292;box-shadow:inset 0 0 0 2px #8c2330;background:#982332;color:#ffeac0;padding:2px 5px;font:bold 17px serif;transform:rotate(-5deg)}
+#home h1 br{display:none}#home h1 br:after{content:' '}#home h1{word-spacing:.04em}#home #start{min-width:238px}
+#silk{display:flex;gap:6px;margin:-3px 0 9px;justify-content:space-between}#silk button{width:32px;height:32px;flex-shrink:1;border-radius:50%;box-shadow:inset 3px 3px 6px #ffffff73,inset -2px -2px 5px #0004}#silk button[aria-pressed=true]{outline:2px solid #69252e;outline-offset:2px}.shelf{scrollbar-width:thin;scrollbar-color:#bd9e78 transparent}.shelf button:active{scale:.96}.shelf canvas{border-radius:10px}.sheet{background:linear-gradient(105deg,#fffaf0,#eee2ce)}#tool{backdrop-filter:blur(10px)}#tip{color:white;pointer-events:none}#tool.on{pointer-events:auto}#tool.away{pointer-events:none}#tool button{touch-action:manipulation}#look{pointer-events:none}#look button{pointer-events:auto}#left{font-size:13px}#read{display:flex;align-items:center;justify-content:center;padding:48px 17px 100px;isolation:isolate}
+#read:before{content:'';position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,#ffdc8d70,transparent 49%),#170a18a6;transition:opacity .7s}#read.glow:before{opacity:1}#note{position:relative;pointer-events:none;max-height:100%;overflow:auto;width:min(100%,490px);padding:clamp(22px,4vw,46px) clamp(18px,5vw,44px);background:radial-gradient(#c8a57135 .65px,transparent .85px) 0 0/4px 4px,linear-gradient(99deg,#edd9b5,#fff8e6 45%,#f5e7c9);color:#361f18;box-shadow:inset 0 0 0 8px #f1e1c2,inset 0 0 0 9px #b38148,0 24px 54px #14070baa;opacity:0;transform:translateY(22vh) scale(.1,.02);transition:transform 1s cubic-bezier(.19,.77,.32,1),opacity .25s}
+#read.unfold #note{opacity:1;transform:none;pointer-events:auto}#spoken{white-space:pre-wrap;text-align:center;font-size:clamp(17px,2.1vw,22px);line-height:1.78;overflow-wrap:anywhere;word-break:normal;visibility:hidden}#spoken b{display:block;font-size:.91em;color:#8f2533;margin:0 0 12px}#spoken em{display:block;text-align:right;font-size:.87em;font-style:normal;margin:18px 0 0}#spoken:before{display:block;content:'福';font:26px serif;color:#ae3729;margin:0 auto 16px}#read.shown #spoken{visibility:visible}#after button{padding:0 17px}#sealed .tip{pointer-events:none;width:100%;padding:72px 16px max(30px,6vh);bottom:0;background:linear-gradient(transparent,#13080ed6);overflow-wrap:anywhere}#hit{cursor:grab}#hit:active{cursor:grabbing}#warn:empty{display:none}#write .row{gap:4px}#warn{font-size:12px}#write .main{padding:0 16px}#done p{overflow-wrap:anywhere}
+@media (min-aspect-ratio:1/1){#home .foot{padding:0 0 0 6%;width:47%;background:linear-gradient(90deg,#130811f2,#160c19a8 62%,transparent)}#home h1 br{display:block}#home .label{margin:16px 0}#home p{font-size:clamp(14px,1.44vw,21px);margin:20px 0 35px}#home .seal{font-size:25px}#home h1{font-size:clamp(30px,4.35vw,72px)}#dress .shelf{margin-left:-10px;margin-right:-10px;padding:6px 10px}#dress .sheet{padding-left:20px;padding-right:20px}#dress .row{padding-top:8px}#dress .shelf.on{min-height:106px}}
+@media(max-height:640px){#home p{margin:8px 0 13px;font-size:14px}#home .label{margin:6px}#home .main,.sheet .main{height:45px}#home .foot{padding-bottom:18px}#after{bottom:10px}#read{padding:45px 14px 76px}#home h1{font-size:26px}#tool{width:128px}#tool #hues button{height:32px}#tool button{height:34px}#name{font-size:14px;padding:5px}#dress .shelf button{width:66px;height:85px}#dress .shelf canvas{width:60px;height:60px}#dress .shelf{margin-bottom:5px}}
+@media(max-width:370px){.sheet{padding-left:12px;padding-right:12px}#silk button{height:26px;width:26px}#dress .main{padding:0 12px}.shelf{margin-left:-12px;margin-right:-12px}#home h1{font-size:24px}}
+@media(max-height:450px) and (orientation:landscape){.sheet{width:48vw;padding:8px 14px;justify-content:flex-start}#write .mid{margin:6px 0}.sheet textarea{height:22vh}#look,#tip{right:48vw}#app:not([data-at=home]):not([data-at=sealed]):not([data-at=read]) #mute{right:49vw}#dress .sheet{padding:6px 12px}#tabs button{font-size:14px}#home .seal{display:none}#tip{font-size:13px}#dress .row{gap:4px}#dress .main{padding:0 10px}#silk button{height:25px;width:25px}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
-  <div id="wait" role="status"><i></i>모닥불을 피우고 있어요<small>기기에 따라 조금 더 걸려요</small></div>
-  <section id="home" class="layer"><div class="foot"><h1>모닥불 옆에서 보내는<br>크리스마스 카드</h1><p>트리와 모닥불을 하나씩 직접 꾸미고,<br>한마디 적어 링크로 보내세요.</p><button id="start" class="main">꾸미기 시작</button></div></section>
+  <div id="wait" role="status"><i></i>비단에 복을 수놓고 있어요<small>새해 복 많이 받으세요</small></div>
+  <section id="home" class="layer"><div class="foot"><div class="seal">福</div><small class="label">새 해 복 주 머 니</small><h1>당신에게 <br>복을 보냅니다</h1><p>비단에 자수를 놓고, 소중한 사람에게<br>새해 편지를 전해 보세요.</p><button id="start" class="main">복주머니 꾸미기</button></div></section>
   <section id="dress" class="layer"><p id="tip"></p>
     <div id="tool" role="group" aria-labelledby="name"><b id="name"></b><div id="hues" role="group" aria-label="색"></div><div id="sizes" role="group" aria-label="크기"><button id="less" type="button" aria-label="작게">−</button><output id="big"></output><button id="more" type="button" aria-label="크게">+</button></div><div><button id="turn" type="button">돌리기</button><button id="drop" type="button">빼기</button></div></div>
     <div id="look"><button id="west" type="button" aria-label="왼쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M20 15c0-4-4-6-9-6H5m4-5L4 9l5 5"/></svg></button><button id="east" type="button" aria-label="오른쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 4-6 9-6h6m-4-5 5 5-5 5"/></svg></button></div>
-    <div class="sheet"><div id="tabs"><button type="button" data-for="tree">트리</button><button type="button" data-for="fire">모닥불</button><button type="button" data-for="yard">마당</button><button type="button" data-for="sky">하늘</button></div>
-      <div id="tree" class="shelf"></div><div id="fire" class="shelf"></div><div id="yard" class="shelf"></div><div id="sky" class="shelf"></div>
-      <div class="row"><span id="left" role="status"></span><button id="next" class="main" type="button">카드 쓰기</button></div></div></section>
+    <div class="sheet"><div id="tabs"><button type="button" data-for="tree">주머니</button><button type="button" data-for="fire">등불</button><button type="button" data-for="yard">소품</button><button type="button" data-for="sky">하늘</button></div>
+      <div id="silk" aria-label="비단 색"></div><div id="tree" class="shelf"></div><div id="fire" class="shelf"></div><div id="yard" class="shelf"></div><div id="sky" class="shelf"></div>
+      <div class="row"><span id="left" role="status"></span><button id="next" class="main" type="button">편지 쓰기</button></div></div></section>
   <section id="write" class="layer"><form class="sheet" novalidate>
     <div class="names"><label>받는 사람<input id="to" autocomplete="off" enterkeyhint="next" placeholder="민지"></label><label>보내는 사람<input id="from" autocomplete="off" enterkeyhint="next" placeholder="지은"></label></div>
-    <label class="mid">메시지<textarea id="text" placeholder="올 한 해 고마웠어. 메리 크리스마스!"></textarea></label>
-    <div class="row"><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">다 썼어요</button></div></form></section>
-  <section id="done" class="layer"><div class="sheet"><h2>카드가 다 됐어요</h2><p id="said" role="status">링크를 받은 사람만 볼 수 있어요.</p><input id="link" readonly hidden aria-label="카드 주소"><button id="share" class="main">카드 보내기</button><div class="row"><button id="preview" class="line">받는 화면 보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">공간 고치기</button></div></div></section>
-  <section id="sealed" class="layer"><button id="hit" aria-label="카드 펼치기"></button><div class="tip"><b id="hello"></b>눌러서 펼치기<small id="around">끌면 빙 둘러볼 수 있어요</small></div></section>
-  <section id="read" class="layer"><div id="spoken" class="sr" aria-live="polite"></div><div id="after"><button id="again" class="line">다시 펼치기</button><button id="mine" class="main">나도 카드 만들기</button></div></section>
-  <section id="plain" class="layer"><article id="letter"></article><button id="back" class="main" type="button">나도 카드 만들기</button></section>
+    <label class="mid">메시지<textarea id="text" placeholder="새해에는 네가 소망한 일들이 하나씩 이루어지길 바라."></textarea></label>
+    <div class="row"><button id="prev" type="button">이전</button><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">다 썼어요</button></div></form></section>
+  <section id="done" class="layer"><div class="sheet"><h2>복주머니가 완성됐어요</h2><p id="said" role="status">링크를 가진 사람은 누구나 읽을 수 있어요.</p><input id="link" readonly hidden aria-label="복주머니 주소"><button id="share" class="main">복주머니 보내기</button><div class="row"><button id="preview" class="line">받는 화면 보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div></div></section>
+  <section id="sealed" class="layer"><button id="hit" aria-label="복주머니 열기"></button><div class="tip"><b id="hello"></b>눌러서 열어 보세요<small id="around">끌면 빙 둘러볼 수 있어요</small></div></section>
+  <section id="read" class="layer"><article id="note" tabindex="0"><div id="spoken" aria-live="polite"></div></article><div id="after"><button id="again" class="line">다시 열기</button><button id="mine" class="main">나도 만들기</button></div></section>
+  <section id="plain" class="layer"><article id="letter"></article><button id="back" class="main" type="button">나도 만들기</button></section>
   <button id="mute" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16M9 9l11-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="no" d="M3 3l18 18"/></svg><span>노래 켜기</span></button>
 </div>
 <!--SCRIPT-->

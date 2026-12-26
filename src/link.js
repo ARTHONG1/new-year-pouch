@@ -1,5 +1,5 @@
 import { deflateSync, inflateSync, strToU8, strFromU8 } from 'fflate';
-import { tidyRoom, lift } from './plan.js';
+import { tidyRoom } from './plan.js';
 
 export const MAX = { name: 12, text: 200 };
 const seg = globalThis.Intl?.Segmenter && new Intl.Segmenter('ko', { granularity: 'grapheme' });
@@ -15,23 +15,16 @@ const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\/
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const sum = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1296; return h.toString(36).padStart(2, '0'); };
 
-/** 카드와 꾸민 공간 → 주소의 # 뒤. 서버로 보내지지 않는다. 끝 두 글자로 주소가 잘렸는지 알아낸다 */
-export function encode({ to, from, text, room }) {
-  const r = tidyRoom(room), n = r.items.length;
-  // 1: 이미 보낸 카드의 형식. 받은 카드를 다시 적을 때만 쓴다. 3: 하나씩 꾸미고 크기까지 고른 공간. 줄은 앞 걸음과의 방향 차이로 적어 짧게 줄인다
-  const head = r.old ? [1, r.old[0] | r.old[1] << 2 | r.sky << 4, n, ...r.items.flatMap(i => i.slice(0, 4))]
-    : [3, r.sky, n, ...r.items.flatMap(([k, x, z, turn, tone, size]) => [k, x, Math.abs(z), turn | tone << 4, size | (z < 0) << 4]), r.tree.length, ...r.tree.flatMap(([k, h, a, tone, size]) => [k | tone << 5, h, a, size]), r.ropes.length, ...r.ropes.flatMap(([k, tone, h, a, size, ...d]) => [k | tone << 2, h, a, size, d.length, ...d.map((v, i) => (v - (d[i - 1] ?? 0) & 255) >> 3)]), r.logs.length, ...r.logs];
-  const raw = new Uint8Array([...head, ...strToU8([tidy(to), tidy(from), letter(text)].join('\n'))]), z = deflateSync(raw, { level: 9 }), body = z.length < raw.length ? 'c' + b64(z) : 'd' + b64(raw); return body + sum(body);
+// Version 1. Keep the message entirely in the fragment. Bound both the raw and inflated sizes.
+export function encode({to,from,text,room}){
+ const r=tidyRoom(room), note=strToU8([tidy(to),tidy(from),letter(text)].join('\n'));
+ const raw=Uint8Array.from([1,r.silk,r.sky,r.lights,...[r.marks,r.items,r.paths].flatMap(l=>[l.length,...l.flatMap(a=>[a.length,...a])]),...note]);
+ const zipped=deflateSync(raw,{level:9}), body='b'+b64(zipped);return body+sum(body);
 }
-/** 잘못된 주소면 null */
-export function decode(hash) {
-  try {
-    const h = String(hash).replace(/^#/, ''), body = h.slice(0, -2); if (h.length < 6 || h.length > 9000 || !/^[cd][\w-]+$/.test(body) || sum(body) !== h.slice(-2)) return null;
-    const bytes = un64(body.slice(1)), raw = body[0] === 'c' ? inflateSync(bytes, { out: new Uint8Array(9000) }) : bytes; let at = 0; const get = () => { if (at >= raw.length) throw 0; return raw[at++]; }, many = f => Array.from({ length: get() }, f), kind = get(), look = get(); let room;
-    if (kind === 1) room = lift({ sky: look >> 4 & 3, old: [look & 3, look >> 2 & 3], items: many(() => [get(), get(), get(), get(), 0]).filter(i => i[0] < 11).slice(0, 14) });
-    else if (kind === 2) room = lift({ sky: look, items: many(() => { const [k, x, z, t] = [get(), get(), get(), get()]; return [k, x, z, t & 15, t >> 4]; }), tree: many(() => { const k = get(); return [k & 31, get(), get(), k >> 5]; }), ropes: many(() => { const k = get(), h = get(), a = get(); let d = 0; return [k & 3, k >> 2, h, a, ...many(() => d = d + get() * 8 & 255)]; }), logs: many(get) });
-    else if (kind === 3) room = { sky: look, items: many(() => { const [k, x, z, t, s] = [get(), get(), get(), get(), get()]; return [k, x, s >> 4 ? -z : z, t & 15, t >> 4, s & 15]; }), tree: many(() => { const k = get(); return [k & 31, get(), get(), k >> 5, get()]; }), ropes: many(() => { const k = get(), h = get(), a = get(), s = get(); let d = 0; return [k & 3, k >> 2, h, a, s, ...many(() => d = d + get() * 8 & 255)]; }), logs: many(get) };
-    else return null;
-    const a = strFromU8(raw.subarray(at)).split('\n'), text = letter(a.slice(2).join('\n')); return text ? { to: tidy(a[0]), from: tidy(a[1]), text, room: tidyRoom(room) } : null;
-  } catch { return null; }
-}
+export function decode(hash){try{
+ const h=hash.replace(/^#/,''),body=h.slice(0,-2);if(h.length>9000||!/^b[\w-]+$/.test(body)||sum(body)!==h.slice(-2))return null;
+ const raw=inflateSync(un64(body.slice(1)),{out:new Uint8Array(7000)});if(raw.length>=7000||raw[0]!==1)return null;
+ let i=4;const many=()=>Array.from({length:raw[i++]},()=>{const n=raw[i++];if(i+n>raw.length)throw Error();return Array.from(raw.subarray(i,i+=n))});
+ const room=tidyRoom({silk:raw[1],sky:raw[2],lights:raw[3],marks:many(),items:many(),paths:many()});
+ const [to,from,...lines]=strFromU8(raw.subarray(i)).split('\n'),text=letter(lines.join('\n'));return text?{to:tidy(to),from:tidy(from),text,room}:null;
+}catch{return null}}
