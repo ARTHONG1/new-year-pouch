@@ -53,7 +53,7 @@ export function imprint(ids=[]){
  ]).catch(()=>{});
  const name='2027-첫빛-'+wishes[ids[0]][0]+'.png';
  const ready='저장되지 않으면 그림을 길게 눌러 보세요.';
- keep.textContent='첫빛 그림 저장';status.textContent='이름과 편지는 그림에 담기지 않아요.';
+ keep.textContent='첫빛 그림 저장';status.textContent='그림에는 이름과 편지가 없어요. 편지는 링크로 보내세요.';
  clearPrint=()=>{
    active=false;keep.onclick=send.onclick=img.onload=img.onerror=null;keep.disabled=send.disabled=false;
    img.hidden=send.hidden=true;img.removeAttribute('src');if(url)URL.revokeObjectURL(url);

@@ -8,18 +8,25 @@ export function ball(p,c,x,y,z,a,b=a,d=a){let o=add(p,new T.SphereGeometry(1,16,
 export function drum(p,c,y,a,b,h,n=32){return add(p,new T.CylinderGeometry(a,b,h,n),c,0,y,0)}
 export function cord(p,c,points,r,steps=32){return add(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(a=>V(...a))),steps,r,7,false),c)}
 export function clear(group){group.traverse(o=>{o.geometry?.dispose();if(o.material&&!o.material.userData.keep)o.material.dispose()});group.clear()}
-export function shade(){const g=tile(128),a=g.createRadialGradient(64,64,1,64,64,64);a.addColorStop(0,'#160507ff');a.addColorStop(.6,'#1b060995');a.addColorStop(1,'#16090700');g.fillStyle=a;g.fillRect(0,0,128,128);const m=new T.MeshBasicMaterial({transparent:true,map:map(g),depthWrite:false});m.userData.keep=true;return m}
+// Tight contact core, then a translucent umber penumbra. The outer edge
+// still shows the grain of the lacquer under the pouch and small props.
+export function shade(){
+ const g=tile(128),a=g.createRadialGradient(64,64,1,64,64,64);
+ for(const [stop,color] of [[0,'#0b0203f5'],[.32,'#100305d8'],[.58,'#17040679'],[.84,'#23070419'],[1,'#29080700']])a.addColorStop(stop,color);
+ g.fillStyle=a;g.fillRect(0,0,128,128);
+ const m=new T.MeshBasicMaterial({transparent:true,map:map(g),depthWrite:false});m.userData.keep=true;return m
+}
 export function shadow(p,m,x,z,w,h){const o=add(p,new T.PlaneGeometry(w,h),m,x,.004,z);o.rotation.x=-Math.PI/2;return o}
 export function tray(p,m){
  const g=tile(1024),r=rand(24);g.fillStyle='#451c12';g.fillRect(0,0,1024,1024);
  for(let i=0;i<4000;i++){let v=r()*1040;g.beginPath();g.moveTo(0,v);for(let x=0;x<=1050;x+=12)g.lineTo(x,v+8*Math.sin(v*.013+x*.005)+3*Math.sin(v*.11-x*.022)+r());g.strokeStyle=r()>.5?'#ffc06c17':'#12050a33';g.lineWidth=r()*2;g.stroke()}
- const elm=map(g),lacquer=new T.MeshPhysicalMaterial({map:elm,bumpMap:elm,bumpScale:.003,roughness:.43,clearcoat:.58,clearcoatRoughness:.28});
+ const elm=map(g),lacquer=new T.MeshPhysicalMaterial({map:elm,bumpMap:elm,bumpScale:.003,roughness:.47,clearcoat:.48,clearcoatRoughness:.31});
  const metal=new T.MeshStandardMaterial({color:'#ce9044',roughness:.29,metalness:.86});
  const turned=[[2.25,-.37],[2.26,-.32],[2.28,-.295],[2.35,-.28],[2.375,-.25],[2.33,-.225],[2.31,-.188],[2.38,-.14],[2.4,-.13],[2.43,-.096],[2.445,-.048],[2.44,.004],[2.42,.024],[2.393,.03],[2.369,.016],[2.356,0]];
  add(p,new T.LatheGeometry(turned.map(a=>new T.Vector2(...a)),144),lacquer);
  drum(p,lacquer,-.068,2.37,2.37,.134,128);drum(p,'#1e0d09',-.49,2.25,2.16,.375,120);
  for(const [r,y,t] of [[2.441,-.024,.007],[2.389,-.14,.01],[2.35,-.28,.007],[2.257,-.34,.008],[2.27,0,.007],[2.21,0,.0035]])add(p,new T.TorusGeometry(r,t,8,160),metal,0,y,0).rotation.x=Math.PI/2;
- shadow(p,m,0,0,3.65,2.64);shadow(p,m,0,0,2.47,1.82);
+ shadow(p,m,.12,-.09,4.08,3.03);shadow(p,m,0,0,2.65,1.97);
 }
 export function place(a){const x=(a[1]-128)/59,z=(a[2]-128)/59,l=Math.hypot(x,z),ratio=Math.max(1.3,Math.min(2.15,l))/(l||1);return l?[x*ratio,z*ratio]:[0,1.4]}
 export function prop(a){

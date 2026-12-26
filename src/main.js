@@ -1,7 +1,8 @@
 import {departure,fromVillage} from './bridge.js';
 import {chooser,imprint} from './wishes.js';
 import {stationery,reveal} from './newyear.js';
-import {scene} from './stage.js';
+import {phrases} from './greeting.js';
+import {miniature} from './keepsake.js';
 import {tile,stitch,TAU} from './art.js';
 import {sound} from './audio.js';
 import {tidy,letter,chars,encode,decode,problem} from './link.js';
@@ -9,12 +10,51 @@ import {silk,thread,patterns,lines,fabrics,goods,skies,blank,sample,tidyRoom,sca
 const $=id=>document.getElementById(id),app=$('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stage,mode,room={...blank(),wishes:[5]},zone='tree',selection=null,line=-1,preview=false,got,shared='',cancelReveal,box;
 stationery();
+const resetPhrases=phrases($);
+let preset=5,replay=false,tooling=false,flat=false,replying=false,lastDraft='';
+const hero=()=>mode==='home'?edition(preset):mode==='sealed'?got.room:room;
+function display(){
+ const r=hero();
+ if(!stage)miniature($('mini'),r);else stage.load(r,mode);
+}
+let explicitPreset=false;
+function choose(id){
+ preset=id;
+ for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.design===id);
+ if(mode==='home')display();
+}
+for(const id of [2,5,10]){
+ const b=document.createElement('button'),g=tile(112);g.translate(56,56);g.fillStyle=silk[edition(id).silk];g.fillRect(-56,-56,112,112);g.strokeStyle='#e1b067';g.lineWidth=3;g.beginPath();g.arc(0,0,52,0,TAU);g.stroke();stitch(g,id,'#ffe4a6');
+ b.dataset.design=id;b.append(g.canvas,wishes[id][0]);b.setAttribute('aria-label',wishes[id].join(' · '));b.onclick=()=>{explicitPreset=true;choose(id)};$('presets').append(b);
+}
+choose(5);
 const fields=['to','from','text'],key='new-year-pouch:v1',clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
 // The URL never contains a draft identifier. A new card gets its own tab-local slot.
 const memory=new Map();let slot='',undo=null;
+try{lastDraft=sessionStorage.getItem(key+':latest')||''}catch{}
+function stored(id){try{return memory.get(id)||sessionStorage.getItem(key+id)}catch{return memory.get(id)}}
+function remember(){
+ if(!manual.includes(slot))manual.unshift(slot);
+ lastDraft=slot;
+ try{sessionStorage.setItem(key+':latest',slot);sessionStorage.setItem(key+':manual',JSON.stringify(manual))}catch{}
+}
+let manual=[];
+try{manual=JSON.parse(sessionStorage.getItem(key+':manual')||'[]').filter(k=>typeof k==='string'&&(!k||/^:[a-z0-9-]{1,44}$/.test(k))&&stored(k))}catch{}
+if(stored('')&&!manual.includes(''))manual.push('');
+function listDrafts(){
+ const picker=$('drafts');picker.replaceChildren();
+ for(const [i,k] of manual.entries()){
+   let text='';try{text=JSON.parse(stored(k)).text[2]}catch{}
+   const label=`편지 ${manual.length-i} · ${typeof text==='string'&&text?chars(text.slice(0,4000)).length+'자':'작성 전'}`;
+   picker.add(new Option(label,k,false,k===lastDraft));
+ }
+ picker.hidden=manual.length<2;
+ $('resume').hidden=!stored(lastDraft)&&!stored('');
+}
+
 const updateChooser=chooser(room,()=>{stage?.paint(room,null);save();queueFit()});
 function save(){
- const data=JSON.stringify({room,text:fields.map(i=>$(i).value),undo});memory.set(slot,data);
+ const data=JSON.stringify({room,text:fields.map(i=>$(i).value),undo,replying});memory.set(slot,data);
  try{sessionStorage.setItem(key+slot,data)}catch{/* Private mode: keep this tab usable. */}
 }
 function setRoom(r){delete room.wishes;Object.assign(room,r);updateChooser()}
@@ -24,7 +64,7 @@ function loadSlot(id){
  try{data=JSON.parse(memory.get(slot)||sessionStorage.getItem(key+slot));
    if(data&&Array.isArray(data.text)&&data.text.length===3&&data.text.every(v=>typeof v==='string'))saved=tidyRoom(data.room);
  }catch{}
- undo=null;zone='tree';selection=null;line=-1;
+ replying=!!(saved&&data.replying);resetPhrases();undo=null;zone='tree';selection=null;line=-1;
  if(saved&&data.undo)try{undo=tidyRoom(data.undo)}catch{}
  setRoom(saved||{...blank(),wishes:[5]});fields.forEach((k,i)=>$(k).value=saved?data.text[i]:'');
 }
@@ -33,7 +73,7 @@ const newSlot=()=>':'+Date.now().toString(36)+'-'+Math.random().toString(36).sli
 function fresh(reply){
  if(mode!=='read'||preview)return;
  const id=got.room.wishes?.[0];loadSlot(newSlot());
- if(reply){$('to').value=got.from;setRoom(edition(id===5?2:id===2?10:5))}
+ if(reply){replying=true;$('to').value=got.from;setRoom(edition(id===5?2:id===2?10:5))}
  save();go(reply||!stage?'write':'dress');
 }
 const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room:stage||room.marks.length||room.items.length||room.paths.length?room:{...sample(),...(room.wishes?{wishes:room.wishes}:{})}});
@@ -55,9 +95,11 @@ function fit(){
    if(entry&&sheet.contains(document.activeElement)){
      const target=document.activeElement.getBoundingClientRect();if(target.bottom>b.bottom-4)sheet.scrollTop+=target.bottom-b.bottom+4;else if(target.top<b.top+4)sheet.scrollTop+=target.top-b.top-4
    }
- }else if(mode==='home')box=w>=h?{x:w*.36,y:0,w:w*.63,h}:{x:0,y:0,w,h:Math.max(h*.55,h-$('start').closest('.foot').offsetHeight+74)};
+ }else if(mode==='home')box=w>=h?{x:w*.36,y:0,w:w*.63,h}:{x:0,y:0,w,h:Math.max(h*.37,h-$('start').closest('.foot').offsetHeight+42)};
  else box={x:0,y:0,w,h:Math.max(h*.64,h-$('hello').parentElement.offsetHeight+42)};
- if(mode==='read')readMore();stage?.fit(box)
+ if(mode==='read')readMore();
+ if(!stage){const m=$('mini').style;m.left=box.x+box.w/2+'px';m.top=box.y+box.h/2+'px';m.width=Math.max(0,Math.min(box.h*.87,box.w*.83,510))+'px'}
+ stage?.fit(box)
 }
 let resizeId;
 function queueFit(){cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(fit)}
@@ -66,6 +108,9 @@ addEventListener('resize',queueFit);window.visualViewport?.addEventListener('res
 if(window.ResizeObserver){const ro=new ResizeObserver(queueFit);for(const el of document.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
 for(const [id,next] of [['to','from'],['from','text']])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$(next).focus()}};
 function show(id){
+ if(id==='dress'&&!stage)id='write';
+ resetPhrases();
+ if(id==='dress'&&!tooling){tools();tooling=true}
  if(id==='done'){
    try{
      const data=draft(),code=encode(data),check=decode(code);
@@ -76,26 +121,42 @@ function show(id){
  cancelReveal?.();cancelReveal=null;mode=id;app.dataset.at=id;
  for(const l of document.querySelectorAll('.layer')){l.classList.toggle('on',l.id===id);l.inert=l.id!==id}
  $('read').classList.remove('unfold','glow','shown');$('after').classList.remove('on');$('spoken').replaceChildren();$('further').hidden=true;
- if(id!=='read'){imprint();stage?.load(id==='home'?{...sample(),wishes:[5]}:id==='sealed'?got.room:room,id)}
+ if(id!=='read'){imprint();display()}
+ if(id==='home'){
+   listDrafts();
+   $('home').querySelector('.foot').scrollTop=0;
+ }
+ const sheet=$(id).querySelector('.sheet');if(sheet)sheet.scrollTop=0;
  if(id==='home')$('home').classList.add('landed');if(id==='dress')tab(zone);
  if(id==='write')count();if(id==='done'){
- $('link').value=shared;$('link').hidden=true;$('said').textContent='링크를 가진 사람은 누구나 읽을 수 있어요.'}
- fit();document.fonts.ready.then(fit)
+ const data=draft();$('review').open=false;
+ $('addressee').textContent=(data.to?data.to+'에게':'새해 편지')+(data.from?' · '+data.from+' 드림':'')+'  ·  내용 확인';
+ $('reviewText').textContent=data.text;
+ $('link').value=shared;$('link').hidden=true;$('said').textContent=(replying?'답장은 받았던 대화방을 골라 보내세요. ':'')+'링크를 가진 사람은 누구나 읽을 수 있어요.'}
+ fit();document.fonts?.ready.then(fit)
 }
-function go(id){history.pushState({id,slot},'',location.href.split('#')[0]);show(id)}
-function sealed(data,test=false){got=data;preview=test;$('hello').textContent=data.from?`${data.from}${data.from.endsWith('님')?'':'님'}이 보낸 복주머니`:'새해 복주머니가 도착했어요';show('sealed');if(!stage)open()}
-function open(){show('read');stage?.open();const {to,from,text}=got;
+function go(id){history.pushState({id,slot,internal:true},'',location.href.split('#')[0]);show(id)}
+// Do not replace the writer with the studio once the visitor has started working.
+function keepWriter(){
+ if(mode==='write'&&history.state?.id==='dress'){
+   try{history.replaceState({...history.state,id:'write'},'',location.href)}catch{}
+ }
+}
+for(const event of ['pointerdown','focusin','input'])$('write').addEventListener(event,keepWriter,true);
+function sealed(data,test=false,again=false){replay=again;got=data;preview=test;$('hello').textContent=data.from?`${data.from}${data.from.endsWith('님')?'':'님'}이 보낸 복주머니`:'새해 복주머니가 도착했어요';show('sealed');if(flat)open()}
+function open(){if(mode!=='sealed')return;show('read');stage?.open();const {to,from,text}=got;
  imprint(got.room.wishes);$('returnGift').hidden=!!preview;
  $('mine').textContent=preview==='demo'?'처음으로':preview?'돌아가기':'나도 만들기';$('note').scrollTop=0;
  const note=$('spoken');note.classList.toggle('long',chars(text).length>78);if(to){let n=document.createElement('b');n.textContent=to+'에게';note.append(n)}note.append(document.createTextNode(text));if(from){let n=document.createElement('em');n.textContent=from+' 드림';note.append(n)}
- $('note').setAttribute('aria-hidden','true');cancelReveal=reveal(stage,sound,calm||!stage,readMore,got.room.wishes?.[0]);
+ $('note').setAttribute('aria-hidden','true');$('again').hidden=!stage;
+ cancelReveal=reveal(stage,sound,calm||!stage,readMore,got.room.wishes?.[0],replay);
 }
 const intro=$('home').querySelector('p'),normalIntro=Array.from(intro.childNodes);
 function route(){intro.replaceChildren(...normalIntro);if(location.hash){
  const gift=fromVillage(location.hash);
  if(gift){
    loadSlot(newSlot());setRoom(gift);save();
-   const id=stage?'dress':'write';
+   const id=flat?'write':'dress';
    // Consume only the bridge entry, not the received letter or the previous editor.
    try{history.replaceState({id,slot},'',location.pathname)}catch{}
    show(id);if(stage)$('tip').textContent='새해마을에서 담아 온 복 · 자유롭게 꾸며 보세요';
@@ -105,8 +166,21 @@ function route(){intro.replaceChildren(...normalIntro);if(location.hash){
  if(slot!==(history.state?.slot||''))loadSlot(history.state?.slot);
  let id=history.state?.id;if(id==='done'&&!draft().text)id='write';show(id==='dress'&&!stage?'write':['dress','write','done'].includes(id)?id:'home')}
 addEventListener('popstate',route);addEventListener('hashchange',route);
-$('demo').onclick=()=>sealed({to:'우리 반 친구들',from:'선생님',text:'발표가 끝날 때마다 가장 먼저 박수를 쳐 주던 너희가 생각나.\n\n덕분에 작은 목소리도 교실 끝까지 닿을 수 있었어. 새해에도 서로에게 그런 친구가 되어 주자.',room:{...sample(),sky:1,wishes:[5,2,10]}},'demo');
-$('start').onclick=()=>go(stage?'dress':'write');$('next').onclick=()=>go('write');$('prev').onclick=()=>go(stage?'dress':'home');
+$('quick').onclick=()=>{
+ loadSlot(stored('')?newSlot():'');setRoom(edition(preset));save();remember();go('write');
+};
+$('resume').onclick=()=>{loadSlot(!$('drafts').hidden?$('drafts').value:stored(lastDraft)?lastDraft:'');remember();go('write')};
+$('reuse').onclick=()=>{const design=tidyRoom(draft().room);loadSlot(newSlot());setRoom(design);save();go('write')};
+$('demo').onclick=()=>sealed({to:'우리 반 친구들',from:'선생님',text:'발표가 끝날 때마다 가장 먼저 박수를 쳐 주던 너희가 생각나.\n\n덕분에 작은 목소리도 교실 끝까지 닿을 수 있었어. 새해에도 서로에게 그런 친구가 되어 주자.',room:edition(preset)},'demo');
+$('start').onclick=()=>{
+ loadSlot(stored('')?newSlot():'');
+ if(preset!==5||explicitPreset)setRoom(edition(preset));
+ save();remember();go(stage?'dress':'write');
+};$('next').onclick=()=>go('write');
+$('prev').onclick=()=>{
+ if(history.state?.internal&&history.length>1)history.back();
+ else go(stage?'dress':'home');
+};
 function count(){
  const raw=$('text').value,n=raw.length>4000?'4000+':chars(raw).length;
  $('count').textContent=n+' / 200';
@@ -114,27 +188,28 @@ function count(){
  $('warn').textContent=msg==='편지를 써 주세요'?'':msg;
  return !$('warn').textContent;
 }
-fields.forEach(k=>$(k).oninput=()=>{count();save()});
+fields.forEach(k=>$(k).oninput=()=>{count();save();if(manual.includes(slot)&&lastDraft!==slot)remember()});
 $('write').querySelector('form').onsubmit=e=>{
  e.preventDefault();if(!count())return;
  try{encode(draft())}catch(err){$('warn').textContent=err.message;return}
  save();go('done');
 };
-$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview);$('mine').onclick=()=>preview==='demo'?show('home'):preview?show('done'):fresh(false);
+$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview,true);$('mine').onclick=()=>preview==='demo'?show('home'):preview?show('done'):fresh(false);
 $('reply').onclick=()=>fresh(true);
 $('village').onclick=()=>{
  if(mode!=='read'||preview||!got)return;
  const root=['localhost','127.0.0.1'].includes(location.hostname)?`http://${location.hostname}:5182/`:'https://arthong1.github.io/new-year-village/';
  location.assign(root+departure(got.room));
 };
-$('share').onclick=async()=>{
- const url=shared,button=$('share');if(button.disabled||mode!=='done')return;button.disabled=true;
+$('copy').onclick=()=>send(true);$('share').onclick=()=>send(false);
+async function send(copyOnly){
+ const url=shared,button=$(copyOnly?'copy':'share');if(button.disabled||mode!=='done')return;button.disabled=true;
  try{
-   if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{
+   if(!copyOnly&&navigator.share&&matchMedia('(pointer:coarse)').matches)try{
      await navigator.share({title:'2027 정미년 · 붉은 양의 해, 새해 복 많이 받으세요!',url});return
-   }catch(e){if(e.name==='AbortError'||url!==shared||mode!=='done')return}
+   }catch(e){if(url!==shared||mode!=='done')return;if(e.name==='AbortError'){$('said').textContent='다시 공유하거나 링크를 복사해 보내세요.';return}}
    try{await navigator.clipboard.writeText(url);if(url===shared)$('said').textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.'}
-   catch{if(url!==shared||mode!=='done')return;$('said').textContent='아래 주소를 복사해 보내세요.';$('link').hidden=false;$('link').select();fit()}
+   catch{if(url!==shared||mode!=='done')return;$('said').textContent='아래 주소를 길게 눌러 복사한 뒤 대화방에 붙여넣으세요.';$('link').hidden=false;$('link').select();fit()}
  }finally{button.disabled=false}
 };
 $('mute').onclick=()=>sound.toggle();sound.changed=()=>{app.classList.toggle('singing',sound.playing);$('mute').setAttribute('aria-label',sound.playing?'노래 끄기':'노래 켜기')};sound.changed();
@@ -227,11 +302,27 @@ function touch(el){let pts=new Map(),drag,dist=0,moved=false,multi=false;
  };
  el.onwheel=e=>{if(mode==='dress'||mode==='sealed'){e.preventDefault();stage.magnify(Math.exp(-e.deltaY*.001))}}
 }
-$('hit').onclick=e=>{if(!e.detail&&mode==='sealed')open()};
-function fallback(){stage=null;app.classList.add('flat');$('stage').replaceChildren();$('start').textContent='편지 쓰기';$('redo').hidden=true;$('mute').hidden=typeof AudioContext==='undefined'&&!window.webkitAudioContext;normalIntro.splice(0,normalIntro.length,document.createTextNode('3D가 지원되지 않아 미리 꾸민 주머니에 편지를 담아요.'));intro.replaceChildren(...normalIntro)}
-try{stage=scene($('stage'),calm);tools();touch($('stage'));touch($('hit'));stage.canvas.addEventListener('webglcontextlost',e=>{
- e.preventDefault();stage.stop();fallback();
- if(mode==='sealed')open();else if(mode==='read'&&!$('skip').hidden)$('skip').click();else if(mode==='dress')go('write');else fit();
-},{once:true})}catch(e){console.info('3D 미지원',e.message);fallback()}
-route();$('stage').classList.add('on');$('wait').classList.add('off');sound.prepare();
+$('hit').onclick=e=>{if((!e.detail||!stage)&&mode==='sealed')open()};
+function fallback(){
+ stage?.stop();stage=null;flat=true;app.classList.remove('ready');app.classList.add('flat');$('stage').replaceChildren();
+ $('start').hidden=$('redo').hidden=$('again').hidden=true;
+ if(mode==='sealed')open();else if(mode==='read'){if(!$('skip').hidden)$('skip').click();else cancelReveal?.()}
+ else if(mode==='dress')go('write');else{display();fit()}
+}
+function upgrade(){
+ try{
+   stage=window.PouchStudio.scene($('stage'),calm);
+   touch($('stage'));touch($('hit'));stage.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
+   if(mode==='read'){stage.load(got.room,'sealed');stage.finish();$('again').hidden=false;fit()}
+   else if(mode==='write'&&history.state?.id==='dress'){
+     show('dress');$('tip').textContent='모아 온 복을 자유롭게 꾸며 보세요';
+   }else{display();fit()}
+   $('stage').classList.add('on');app.classList.add('ready');$('start').disabled=false;$('redo').hidden=false;
+ }catch(e){console.info('3D 미지원',e.message);fallback()}
+}
+$('start').disabled=true;$('redo').hidden=true;
+route();$('wait').classList.add('off');
 window.card={get stage(){return stage},get screen(){return mode},get draft(){return draft()},sound,decode,encode};
+// Independent classic bundle: a blocked, corrupt or very slow GPU module cannot block opening a letter.
+const script=document.createElement('script');script.src=STUDIO;script.async=true;script.onload=upgrade;script.onerror=fallback;
+if(!window.WebGL2RenderingContext||navigator.connection?.saveData)fallback();else document.head.append(script);

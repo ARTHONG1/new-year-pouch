@@ -3,7 +3,7 @@
 import { player, score, RATE } from './song.js';
 
 const CHUNK = RATE / 2, AHEAD = 8, PRE = 12; // 반 초씩 만들어 8초 앞까지 깔아 둔다
-let ac, master, fx, meter, on = true, made, sheet, singer, local, asked = 0, ready = [], laid = [], frame = 0, next = 0, timer = 0, hush = 0, still;
+let ac, master, fx, meter, on = false, made, sheet, singer, local, asked = 0, ready = [], laid = [], frame = 0, next = 0, timer = 0, hush = 0, still;
 const hiss = (n, f) => { const d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = f(i / n); return d; };
 /** 울림과 종이 소리의 파형. 누르는 순간 끊기지 않게 미리 만들어 둔다 */
 function waves() { if (made) return made; let k = 0; const room = () => hiss(114660, q => (Math.random() * 2 - 1) * Math.pow(1 - q, 3.2)); return made = { room: [room(), room()], paper: hiss(74970, q => { if (Math.random() < .0025) k = Math.random(); k *= .9992; return (Math.random() * 2 - 1) * (.18 + k) * Math.sin(q * Math.PI) ** 1.4; }) }; }

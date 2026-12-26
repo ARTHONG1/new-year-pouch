@@ -5,13 +5,13 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>2027 정미년 · 새해 복주머니</title>
-<meta name="description" content="비단 복주머니에 자수를 놓고, 소중한 사람에게 새해 편지를 전하세요.">
+<meta name="description" content="건강, 행복, 도전. 마음을 담은 복주머니와 새해 편지를 선물하세요.">
 <meta name="theme-color" content="#0b0604">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{URL}}">
-<meta property="og:title" content="새해 복주머니가 도착했어요">
+<meta property="og:title" content="2027 새해 복주머니 · 새해 편지가 도착했어요">
 <meta property="og:description" content="붉은 양의 해, 새해 복 많이 받으세요. 매듭을 풀면 새해 첫빛과 한지 편지가 펼쳐집니다.">
-<meta property="og:image" content="{{URL}}og.jpg?v=firstlight-27">
+<meta property="og:image" content="{{URL}}og.jpg?v=seonha-27">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -194,13 +194,72 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 #returnGift #village{min-height:46px;background:linear-gradient(115deg,#13383e,#215958,#15383d);color:#fff2cf;border-radius:6px;box-shadow:inset 0 0 0 3px #163d3b,inset 0 0 0 4px #e5bf82,0 4px 9px #74301833}
 #village:after{content:' ↗';color:#efce92}
 @media(max-width:390px){#returnGift button{padding:0 10px;font-size:14px}}
+/* A silk sample above the actions, never behind the writing. */
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+h1,h2,.year,.label,#spoken,#hello,#quick,#presets button,#phrase{font-family:'Gowun Batang','AppleMyungjo','Batang',serif}
+#app{background:radial-gradient(ellipse at 50% 32%,#663224,#1b0f15 55%,#0e0709)}
+#mini{position:absolute;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 15px #0c0204a6);transition:opacity .35s .15s}
+#app.ready #mini,#app[data-at=read] #mini{opacity:0}
+#app:not(.ready) #around,#app:not(.ready) #redo{visibility:hidden}
+#stage,#home .foot,.layer,.layer.on{transition-duration:.32s}
+#home .foot{max-height:100%;overflow:auto;pointer-events:auto;padding:38px 16px max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#170b0cd9 18%,#120a0c 93%);overscroll-behavior:contain}
+#home .signature{margin-bottom:8px;gap:9px}#home .label{font-size:13px;letter-spacing:.11em}#home .signature .seal{width:30px;height:30px}
+#home h1{font-size:clamp(21px,6.35vw,34px);line-height:1.28;letter-spacing:-.05em}#home p{font-size:14px;margin:6px 0 13px;color:#f3d9b6;line-height:1.5}
+#home .selection{width:min(100%,414px);margin:auto}
+#presets{display:flex;gap:7px;margin-bottom:12px}
+#presets button{display:flex;position:relative;align-items:center;justify-content:center;gap:5px;min-width:0;flex:1;padding:0 2px;height:clamp(49px,7vh,64px);font-size:17px;font-weight:700;background:#241719;border:1px solid #bd996665;border-radius:9px;color:#fff1d4}
+#presets canvas{width:32px;height:32px;filter:drop-shadow(0 2px 3px #090103);border-radius:50%}
+#presets button[aria-pressed=true]{background:linear-gradient(120deg,#683722,#472119);border-color:#f6cc80;box-shadow:inset 0 0 0 2px #512518,inset 0 0 0 3px #e8bd7677}
+#presets button[aria-pressed=true]:after{content:'✓';position:absolute;top:-7px;right:-3px;font:700 12px/17px system-ui;width:17px;border-radius:50%;background:#ffdd99;color:#46230f}
+#home #quick{width:100%;min-height:48px;border-radius:8px;font-size:18px}
+#home .entry{gap:0;justify-content:space-evenly}#home #start,#home #demo,#home #resume{font:500 15px system-ui;color:#ffe6bc;min-width:0;min-height:48px;padding:0 6px;text-decoration:none}
+#home #resume{display:block;width:100%;color:#fff;text-decoration:underline;text-underline-offset:4px;margin:-8px 0 8px}
+#home .entry button:hover,#home .entry button:focus-visible{text-decoration:underline;text-underline-offset:5px}
+@media(min-aspect-ratio:1/1){
+ #home .foot{width:50%;padding:16px 4vw 16px max(6.5vw,env(safe-area-inset-left));background:linear-gradient(90deg,#11080afb,#190909bb 64%,transparent);justify-content:safe center}
+ #home .selection{margin:0}#home .signature .seal{width:42px;height:42px}#home .signature{margin-bottom:22px}#home .label{font-size:15px}
+ #home h1{font-size:clamp(28px,4.3vw,80px)}#home p{font-size:17px;margin:15px 0 26px}#presets{margin-bottom:18px}
+}
+@media(max-height:640px){#home .foot{padding-bottom:env(safe-area-inset-bottom)}#home p{margin:4px 0 10px;font-size:13px}#home .signature{margin-bottom:5px}#home #start,#home #demo,#home #resume{font-size:14px;min-height:44px}#presets{margin-bottom:9px}#presets button{font-size:15px}#presets canvas{width:27px;height:27px}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){#home .foot{padding:6px 1.6vw 0 max(3vw,env(safe-area-inset-left));width:54%}#home h1 br{display:none}#home h1{font-size:clamp(19px,3.3vw,29px)}#home .signature .seal{width:26px;height:26px}#home .label{font-size:12px}#home #resume{margin:-7px 0 4px}}
+#suggestions{position:absolute;inset:0;z-index:10;display:grid;place-items:safe center;background:#180906bb;padding:12px;overflow:auto;overscroll-behavior:contain}
+#suggestions>div{width:min(100%,392px);background:linear-gradient(115deg,#fff9ed,#f4e5ca);padding:20px 16px 14px;color:#401e14;border-radius:14px;box-shadow:0 18px 40px #130b0a80}
+#suggestions h2{font-size:21px;text-align:center}#suggestions .tones,#relations{display:flex;gap:5px;margin-top:10px}
+#suggestions button{min-height:48px;border-radius:6px;flex:1;box-shadow:inset 0 0 0 1px #bd9966ad;padding:0 3px}
+#suggestions button[aria-pressed=true],#suggestions .main{background:#822c22;color:white;font-weight:600}#suggestions .main{flex:2;font-size:16px}
+#phrase{font-size:19px;line-height:1.7;margin:16px 0 8px;overflow-wrap:anywhere}#suggestions small{color:#755237}#suggestions .row{margin-top:14px}
+#write .mid{margin:4px 0 10px}.assist{display:flex;align-items:center;justify-content:end;gap:6px}.assist label{margin-right:auto}.assist button,#reuse,#prev{color:#852d20;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#app.typing .assist button{display:none}#app.full:not(.typing) #write .mid{margin:0 0 2px}#app.full:not(.typing) #write textarea{height:clamp(45px,calc(var(--available) - 282px),110px)}
+#done .sheet{justify-content:safe center}#review{margin-top:6px;flex:none;color:#842d19}#review summary{padding:11px 0;cursor:pointer;overflow-wrap:anywhere}
+#reviewText{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;line-height:1.62;padding:8px 14px;background:#fff9ed;color:#301b13;user-select:text}
+.send{display:flex;gap:8px;flex:none}#done .send button{width:auto;flex:1;min-height:48px;padding:0 8px;font-size:17px;font-weight:600}
+#copy{border:1px solid #8f2533;border-radius:5px;color:#8f2533}#done .row{flex:none}#done #said{margin:0 0 10px;min-height:0}#reuse{margin-top:3px}#done #link{flex:none}
+#read #spoken,#suggestions #phrase{font-family:'AppleMyungjo','Batang','Noto Serif KR',serif}
+#read #spoken{font-size:clamp(18px,2.46vh,23px);line-height:1.78}
+#drafts{width:100%;font:16px system-ui;background:#fff4db;color:#412a20;border:1px solid #c09252;border-radius:12px;margin-bottom:10px;min-height:48px;padding:4px 10px}#returnGift button{min-height:48px}#returnGift #village{background:#fff8df88;box-shadow:inset 0 0 0 1px #826b49;color:#553021;min-height:48px}#village:after{color:#8a5c27}
+#read #mine{min-width:0;padding:0 12px}#read #again{min-width:0;padding:0 12px}#read.shown #note{opacity:1}
+#read #after button{max-width:36vw;white-space:nowrap}#after .line{background:#190d0dc9}#note:focus-visible{outline:2px solid #eec077}
+@media(max-width:370px){#read #after #mine,#read #after #again{padding:0 7px}#home #demo,#home #start{font-size:14px}}
+@media(max-height:480px){#done .sheet{justify-content:flex-start}#read #note header{padding-top:14px}#note .imprint,#note header>small{display:none}#note #wishes{margin-bottom:4px}#read #spoken b{margin-bottom:0}#read #note h2{font-size:18px;margin-top:0}}
+@media(prefers-reduced-motion:reduce){#mini,#stage,#home .foot,.layer{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="stage" aria-hidden="true"></div>
+  <canvas id="mini" width="640" height="640" aria-hidden="true"></canvas><div id="stage" aria-hidden="true"></div>
   <div id="wait" role="status"><i></i>비단에 복을 수놓고 있어요<small>새해 복 많이 받으세요</small></div>
-  <section id="home" class="layer"><div class="foot"><div class="signature"><div class="seal ram"></div><small class="label">2027 정미년 · 붉은 양의 해</small></div><h1>당신에게 <br><strong>복</strong>을 보냅니다</h1><p>비단 복주머니에 마음을 수놓아<br>소중한 사람에게 새해 편지를 건네세요.</p><div class="entry"><button id="start" class="main">복주머니 꾸미기</button><button id="demo">첫빛 예시 보기</button></div></div></section>
+  <section id="home" class="layer"><div class="foot">
+    <div class="signature"><div class="seal ram"></div><small class="label">2027 정미년 · 붉은 양의 해</small></div>
+    <h1>올해, 어떤 <strong>복</strong>을 <br>보내고 싶나요?</h1>
+    <p role="status">가입 없이 무료로 보내세요</p>
+    <div class="selection">
+      <select id="drafts" aria-label="이 탭에서 쓴 편지 선택" hidden></select>
+      <button id="resume" hidden>쓰던 편지 이어쓰기</button>
+      <div id="presets" role="group" aria-label="선물할 복 한 가지"></div>
+      <button id="quick" class="main">이 복으로 편지 쓰기</button>
+      <div class="entry"><button id="start">직접 꾸미기</button><button id="demo">받는 모습 미리 보기</button></div>
+    </div>
+  </div></section>
   <section id="dress" class="layer"><p id="tip"></p>
     <div id="look"><button id="west" type="button" aria-label="왼쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M20 15c0-4-4-6-9-6H5m4-5L4 9l5 5"/></svg></button><button id="east" type="button" aria-label="오른쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 4-6 9-6h6m-4-5 5 5-5 5"/></svg></button></div>
     <div class="sheet"><div id="tabs"><button type="button" data-for="tree">주머니</button><button type="button" data-for="fire">등불</button><button type="button" data-for="yard">소품</button><button type="button" data-for="sky">하늘</button><button type="button" data-for="sets">추천</button></div>
@@ -209,10 +268,23 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
       <div class="row"><span id="left" role="status"></span><button type="button" id="restore" hidden>되돌리기</button><button id="next" class="main" type="button">편지 쓰기</button></div></div></section>
   <section id="write" class="layer"><form class="sheet" novalidate>
     <div id="bless"><div><b id="sceneName" role="status"></b><span>첫 번째가 대표 복</span></div><div id="choices" role="group" aria-label="선택한 순서대로 복 담기 · 다시 누르면 빼기"></div></div>
-    <div class="names"><label>받는 사람<input id="to" autocomplete="off" enterkeyhint="next" placeholder="민지"></label><label>보내는 사람<input id="from" autocomplete="off" enterkeyhint="next" placeholder="지은"></label></div>
-    <label class="mid">메시지<textarea id="text" placeholder="올해 고마웠던 순간을 한 줄 적어 보세요."></textarea></label>
+    <div class="names"><label>받는 분 (선택)<input id="to" autocomplete="off" enterkeyhint="next" placeholder="민지"></label><label>보내는 분 (선택)<input id="from" autocomplete="off" enterkeyhint="next" placeholder="지은"></label></div>
+    <div class="mid"><div class="assist"><label for="text">편지</label><button type="button" id="revert" hidden>되돌리기</button><button type="button" aria-haspopup="dialog" id="suggest">문장 추천</button></div><textarea id="text" placeholder="올해 고마웠던 순간을 한 줄 적어 보세요."></textarea></div>
     <div class="row"><button id="prev" type="button">이전</button><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">다 썼어요</button></div></form></section>
-  <section id="done" class="layer"><div class="sheet"><h2>복주머니가 완성됐어요</h2><p id="said" role="status">링크를 가진 사람은 누구나 읽을 수 있어요.</p><input id="link" readonly hidden aria-label="복주머니 주소"><button id="share" class="main">복주머니 보내기</button><div class="row"><button id="preview" class="line">받는 화면 보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div></div></section>
+  <div id="suggestions" role="dialog" aria-modal="true" aria-label="문장 추천" hidden><div>
+    <h2>어떤 마음을 담을까요?</h2>
+    <div class="tones"><button id="formal">존댓말</button><button id="casual">반말</button></div>
+    <div id="relations"></div><p id="phrase" aria-live="polite"></p>
+    <small>문장을 넣고 내 말로 고쳐 보세요.</small>
+    <div class="row"><button id="cancelPhrase">취소</button><button class="main" id="use"></button></div>
+  </div></div>
+  <section id="done" class="layer"><div class="sheet"><h2>복주머니가 완성됐어요</h2>
+    <details id="review"><summary id="addressee"></summary><div id="reviewText"></div></details>
+    <p id="said" role="status"></p><input id="link" readonly hidden aria-label="복주머니 주소">
+    <div class="send"><button id="share" class="main">공유하기</button><button id="copy">링크 복사</button></div>
+    <div class="row"><button id="preview" class="line">받는 화면 보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div>
+    <button id="reuse">같은 디자인으로 다른 분께 쓰기</button>
+    </div></section>
   <section id="sealed" class="layer"><button id="hit" aria-label="복주머니 열기" aria-describedby="hello around"></button><div class="tip"><small class="year">2027 정미년 · 붉은 양의 해</small><b id="hello"></b><span class="opener">편지 열기</span><small id="around">옆으로 끌어 돌려 보세요</small></div></section>
   <section id="read" class="layer">
     <canvas id="dawn" hidden aria-hidden="true"></canvas>
@@ -230,7 +302,7 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
       <div id="souvenir" hidden><button id="keep" type="button"></button><button type="button" id="sendPrint" hidden>그림만 공유</button><span id="privacy" role="status"></span><img id="print" alt="2027년 정미년 첫빛 기념 그림" hidden></div>
       <canvas id="hills" width="1080" height="160" aria-hidden="true"></canvas>
     </article>
-    <div id="after"><button id="again" class="line">다시 열기</button><button id="further" hidden>더 읽기 ↓</button><button id="mine" class="main">나도 만들기</button></div></section>
+    <div id="after"><button id="again" class="line">다시 감상</button><button id="further" hidden>더 읽기 ↓</button><button id="mine" class="line">나도 만들기</button></div></section>
   <section id="plain" class="layer"><article id="letter"></article><button id="back" class="main" type="button">나도 만들기</button></section>
   <button id="mute" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16M9 9l11-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="no" d="M3 3l18 18"/></svg><span>노래 켜기</span></button>
 </div>

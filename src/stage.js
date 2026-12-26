@@ -65,7 +65,8 @@ export function scene(el,calm){
  if(e>0&&e<2.12)renderer.shadowMap.needsUpdate=true;
  light.intensity=fade((e-1.02)/.54)*(10-7*fade((e-1.75)/.8));
  lens.focus.value=distance-(yard?.12:.81)+.45*fade(e/1.5);
- lens.aperture.value=yard?.004:mode==='dress'?.011:.022;
+ // Hold both the front tassels and the collar in focus during close inspection.
+ lens.aperture.value=yard?.004:(mode==='dress'?.011:.019)/Math.max(1,zoom);
  lens.render(t)
  }
  frame=requestAnimationFrame(draw);

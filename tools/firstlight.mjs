@@ -55,7 +55,8 @@ try{
    await q.screenshot({path:`.shots/dawn-${id}.jpg`});
    await q.waitForSelector('#read.shown');assert.equal(await q.textContent('#spoken'),note.to+'에게'+text+note.from+' 드림');
    assert.equal(await q.textContent('#wishes'),data.room.wishes.map(k=>wishes[k][0]).join(''));
-   assert(await q.evaluate(()=>document.activeElement.id==='note'&&document.querySelector('#dawn').width===1));
+   assert(await q.evaluate(()=>document.activeElement.id==='note'));
+   await q.waitForFunction(()=>document.querySelector('#dawn').width===1&&document.querySelector('#dawn').hidden);
    const [file]=await Promise.all([q.waitForEvent('download'),q.tap('#keep')]);const png=readFileSync(await file.path());
    assert.equal(file.suggestedFilename(),`2027-첫빛-${wishes[id][0]}.png`);assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1080,1440]);assert(png.length>100000);prints.push(png.length);
    assert(await q.isVisible('#print'));await q.tap('#again');await q.tap('#hit');await q.tap('#skip');await q.waitForSelector('#read.shown');assert(await q.isHidden('#print'));assert(await q.isHidden('#dawn'));console.log(wishes[id][0],'수신·장면·PNG·재생·건너뛰기',png.length);

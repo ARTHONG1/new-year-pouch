@@ -39,7 +39,7 @@ export function stationery(){
 const clamp=t=>Math.max(0,Math.min(1,t));
 const smooth=t=>clamp(t)**2*(3-2*clamp(t));
 // A single clock drives the camera, creases, seal and particles. No stacked timers on replay.
-export function reveal(stage,sound,instant,readMore,id){
+export function reveal(stage,sound,instant,readMore,id,cinematic=false){
  const el=id=>document.getElementById(id),read=el('read'),note=el('note'),skip=el('skip'),packet=el('packet'),wax=el('wax');
  const dawn=el('dawn');let art=id&&!instant?landscape(dawn):null,ring=false;
  const canvas=el('goldDust'),g=canvas.getContext('2d'),r=rand(2027);
@@ -66,24 +66,31 @@ export function reveal(stage,sound,instant,readMore,id){
    }
  }
  function stop(){active=false;art=null;dawn.hidden=true;dawn.width=dawn.height=1;cancelAnimationFrame(frame);skip.hidden=packet.hidden=canvas.hidden=true;skip.onclick=null;canvas.width=canvas.height=1}
- function finish(){
-   if(!active)return;stop();stage?.finish();read.classList.add('glow','unfold','shown');el('after').classList.add('on');
+ let revealed=false;
+ function present(){
+   if(revealed)return;revealed=true;
+   skip.hidden=packet.hidden=canvas.hidden=true;read.classList.add('glow','unfold','shown');el('after').classList.add('on');
    note.removeAttribute('aria-hidden');note.scrollTop=0;readMore();note.focus({preventScroll:true});
    if(!instant&&!broken)sound.chime()
  }
+ function finish(){if(!active)return;present();stop();stage?.finish()}
  if(instant){finish();return stop}
  dawn.hidden=!art;skip.hidden=canvas.hidden=false;skip.onclick=finish;resize();
  const start=performance.now();
  function tick(now){
-   if(!active)return;const elapsed=(now-start)/1000,t=elapsed-(art?4.12:0);
-   if(t>=3.65){finish();return}
+   if(!active)return;const elapsed=(now-start)/1000;
+   // On first opening the paper unfolds in the foreground; the landscape keeps moving behind it.
+   const t=cinematic?elapsed-(art?4.12:0):elapsed*2.65+.42;
+   if(!cinematic&&t>=3.36)present();
+   if(cinematic?t>=3.65:elapsed>=(art?4.9:1.27)){finish();return}
    if(w!==read.clientWidth||h!==read.clientHeight||note.offsetHeight!==cardH)resize();
    if(art){
-     art.frame(elapsed,id,stage.anchor());dawn.style.opacity=1-smooth((t-2.35)/1.23);
+     art.frame(cinematic?elapsed:elapsed*1.04+.92,id,stage.anchor());
+     dawn.style.opacity=1-smooth(cinematic?(t-2.35)/1.23:(elapsed-3.7)/1.18);
      if(!ring&&elapsed>1.48){ring=true;sound.bloom(id)}
    }
    if(elapsed>.56&&!rustle){rustle=true;sound.paper()}
-   if(t>1.05){
+   if(!revealed&&t>1.05){
      const [x,y]=art?[w*.5,h*.39]:stage.mouth();dust(t,x,y);
      if(t>1.38){
        const pop=smooth((t-1.38)/.66),forward=smooth((t-1.82)/.83),release=smooth((t-2.18)/.45);
@@ -101,7 +108,8 @@ export function reveal(stage,sound,instant,readMore,id){
        if(t>3.02)read.classList.add('unfold')
      }
    }
-   frame=requestAnimationFrame(tick)
+   frame=requestAnimationFrame(guarded)
  }
- frame=requestAnimationFrame(tick);return stop
+ function guarded(now){try{tick(now)}catch{finish()}}
+ frame=requestAnimationFrame(guarded);return stop
 }
