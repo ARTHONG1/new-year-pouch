@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>새해 복주머니 · 당신에게 복을 보냅니다</title>
+<title>2027 정미년 · 새해 복주머니</title>
 <meta name="description" content="비단 복주머니에 자수를 놓고, 소중한 사람에게 새해 편지를 전하세요.">
 <meta name="theme-color" content="#0b0604">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{URL}}">
 <meta property="og:title" content="새해 복주머니가 도착했어요">
-<meta property="og:description" content="매듭을 풀면 새해 편지가 펼쳐집니다.">
-<meta property="og:image" content="{{URL}}og.jpg?v=2">
+<meta property="og:description" content="붉은 양의 해, 새해 복 많이 받으세요. 매듭을 풀면 한지 편지가 펼쳐집니다.">
+<meta property="og:image" content="{{URL}}og.jpg?v=2027">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -73,26 +73,124 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 @media(min-aspect-ratio:1/1){#home .foot{width:56%;padding:0 0 0 7.2vw;background:linear-gradient(90deg,#0f0808fb 0%,#190909e0 44%,#19090963 77%,transparent)}#home .signature{margin-bottom:24px}#home .label{font-size:16px}#home h1{font-size:clamp(34px,4.75vw,88px);line-height:1.24}#home p{margin:23px 0 37px;font-size:clamp(15px,1.29vw,22px)}#home .main{min-height:58px}}
 @media(max-height:640px){#home .foot{padding-bottom:16px}#home .signature{margin-bottom:8px}#home p{margin:8px 0 15px;font-size:14px}#home .main{min-height:44px}#home h1{font-size:clamp(22px,5.6vh,34px)}#sealed .tip{padding-bottom:15px;font-size:15px}}
 @media(max-width:350px){#home h1{font-size:22px}#home p{font-size:13px}}
+
+/* 정미년 · 접힌 세 면과 인주 */
+.ram svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:4.2;stroke-linejoin:round;stroke-linecap:round}
+#home .signature .seal{width:42px;height:42px;padding:0;background:linear-gradient(128deg,#b42e23,#710d0b);display:block}
+#home .label,.year,#note small{letter-spacing:.14em}
+#sealed .year{display:block;color:#fad090;font-size:15px;margin-bottom:5px}
+#sealed .tip{padding:58px 16px max(env(safe-area-inset-bottom),4vh);background:linear-gradient(transparent,#1b0a08ba 34%,#100708ed)}
+.opener{display:inline-block;padding:11px 48px;margin-top:8px;color:#401b0d;background:linear-gradient(103deg,#e6b76f,#ffe7b0,#efc584);box-shadow:inset 0 0 0 3px #f8da9a,inset 0 0 0 4px #b88a55,0 4px 16px #16030350;border-radius:6px;font-weight:bold;text-shadow:none}
+#read{--hanji:var(--fibres),linear-gradient(103deg,#efdbb5,#fff6de 36%,#f9ebcb 84%,#e8ce9f);--rim:inset 0 0 0 7px #edd7af,inset 0 0 0 8px #af7e3e,inset 0 0 0 11px #f7e5bd,inset 0 0 0 12px #b0803c88; padding:max(62px,calc(env(safe-area-inset-top) + 53px)) max(14px,env(safe-area-inset-right)) max(94px,calc(env(safe-area-inset-bottom) + 82px)) max(14px,env(safe-area-inset-left))}
+#read:before{background:radial-gradient(ellipse at 50% 44%,#ffe6a41a,#230a06a8 67%,#110608dd),#3815144f;transition:opacity .95s}
+#goldDust{position:absolute;inset:0;width:100%;height:100%}
+#packet{position:absolute;left:50%;transform-style:preserve-3d;pointer-events:none}
+.leaf{transform-style:preserve-3d;position:absolute;width:100%;height:33.5%;background:var(--hanji);box-shadow:inset 0 0 0 4px #efdbb7,inset 0 0 0 5px #be954f,0 4px 16px #360e075c}
+.leaf:before,.leaf:after{content:'';position:absolute;inset:0}
+.leaf:before{background:linear-gradient(0deg,#521701,transparent);opacity:var(--shade,0)}
+.leaf:after{background:repeating-linear-gradient(90deg,transparent 0 11px,#8b270f0d 12px),linear-gradient(105deg,#68110d,#b5261a 52%,#760f09);box-shadow:inset 0 0 0 6px #7d1811,inset 0 0 0 7px #e7b657,inset 0 0 0 10px #8d2111,inset 0 0 0 11px #eac6768a;transform:rotateX(180deg) translateZ(.2px);backface-visibility:hidden}
+.leaf.center{top:33.25%;display:flex;align-items:center;justify-content:center;background:linear-gradient(transparent,#ffd0741c,transparent),var(--hanji)}
+.leaf.center span{display:flex;align-items:center;justify-content:center;gap:.45em;font:bold clamp(24px,9vmin,62px) serif;color:#a0271b;text-shadow:0 2px #fffae4}
+.leaf.center span:before,.leaf.center span:after{content:'';width:min(19vw,116px);height:4px;border-block:1px solid #ba853d}
+#south:after,#north:after{background:var(--fibres),radial-gradient(ellipse at 50% 50%,transparent 52%,#ffce6540 53% 55%,transparent 56%) 0 0/25px 17px,linear-gradient(110deg,#610c09,#b62b19 44%,#790f0c);background-blend-mode:soft-light,overlay,normal}
+#south:after{transform:rotateX(180deg) translateZ(.65px)}
+#north{top:0;transform-origin:bottom}#south{bottom:0;transform-origin:top}
+#wax{position:absolute;top:50%;left:50%;width:clamp(80px,20vmin,132px);aspect-ratio:1;color:#ffdf92;border-radius:49% 52% 47% 51%;background:radial-gradient(ellipse at 33% 18%,#eb5931,#901307 62%,#4f0c08);box-shadow:0 6px 13px #3b08069c,inset 2px 3px 3px #ffb568,inset -3px -4px 6px #590500;padding:5%}
+#wax svg{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;border:2px solid #f6c474;box-shadow:0 1px 2px #430500,inset 0 2px 3px #480606b5;filter:drop-shadow(1px 2px 1px #580502)}
+#read #note{transform:none;transition:opacity .35s;border:0;box-shadow:var(--rim),0 22px 58px #1c0606bf;width:min(100%,568px);padding:0;background:linear-gradient(transparent 32%,#8351210d 33.3%,#fff8dc57 33.6%,transparent 35%,transparent 65%,#8351210d 66.5%,#fff8dc57 66.9%,transparent 69%),var(--hanji);overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#be9462 transparent;visibility:hidden}
+#read.unfold #note{visibility:visible;pointer-events:none}#read.shown #note{pointer-events:auto}
+#note header{text-align:center;padding:clamp(25px,4vh,44px) 18px 0;color:#882819}
+.imprint{margin:0 auto 9px;width:clamp(46px,7.4vh,76px);aspect-ratio:1;background:linear-gradient(121deg,#be4226,#8c1c13);color:#ffebbb;border-radius:50%;border:2px solid #f2ddaf;box-shadow:0 0 0 1px #ad3922;transform:rotate(-6deg)}
+#note small{font-size:clamp(12px,2.1vh,15px);display:block}
+#note h2{font-size:clamp(21px,5.8vw,32px);letter-spacing:-.04em;line-height:1.4;margin-top:6px;font-weight:700}
+#note header:after{content:'';display:block;background:linear-gradient(90deg,transparent,#aa7029,transparent);width:68%;height:1px;margin:clamp(12px,2.1vh,23px) auto}
+#note #spoken:before{content:none}#read.unfold #spoken{visibility:visible}
+#spoken{padding:0 clamp(27px,6.3vw,60px) 5px;font-size:clamp(17px,2.46vh,23px);line-height:1.8;letter-spacing:-.02em;word-break:keep-all;color:#342015}
+#spoken.long{text-align:left}#spoken.long b{text-align:left}#spoken em{margin-top:.75em}
+#hills{display:block;width:calc(100% - 28px);height:auto;margin:2px 14px 14px}
+#skip,#further{position:absolute;left:50%;transform:translateX(-50%);pointer-events:auto;bottom:max(18px,env(safe-area-inset-bottom));z-index:1;background:#220d09cb;color:#ffedc9;white-space:nowrap;height:46px;min-width:116px}
+#further{border-radius:22px;font-size:14px;box-shadow:0 3px 12px #4023002e}
+#after{bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));align-items:center}
+#after button{height:52px;min-width:112px}
+@media(max-height:640px){#home .signature .seal{width:32px;height:32px}.imprint{width:40px}#sealed .tip{padding-top:28px}#sealed .tip b{font-size:19px}#sealed .year{font-size:13px}#around{font-size:13px}.opener{padding:8px 36px}#after button{height:46px}#note header{padding-top:21px}}
+@media(max-height:480px){#note .imprint{display:inline-block;vertical-align:middle;margin:0 10px 0 0;width:33px}#note small{display:inline-block}#note h2{font-size:20px}#note header:after{margin:7px auto}#read{padding-top:max(15px,env(safe-area-inset-top));padding-bottom:max(72px,calc(env(safe-area-inset-bottom) + 60px));padding-inline:max(66px,env(safe-area-inset-left),env(safe-area-inset-right))}#after{bottom:max(8px,env(safe-area-inset-bottom))}#app[data-at=read] #mute span{display:none}#sealed .tip{padding:20px 10px max(8px,env(safe-area-inset-bottom))}#sealed .tip b{font-size:17px}#around{display:none}.opener{margin-top:1px}}
+
+/* The editor lives below the object rather than covering its left half. */
+#dress #tool{position:static;width:100%;box-shadow:none;color:var(--ink);background:#eddbc1a1;border:0;border-radius:10px;margin:0 0 8px;backdrop-filter:none}
+#dress #tool.on{display:grid;grid-template-columns:44% 56%;grid-template-rows:44px 44px}
+#tool #name{display:none}#dress #tool #hues{grid-column:1/3;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:0;gap:0}
+#dress #tool #hues button,#dress #silk button{width:100%;min-width:0;height:44px;position:relative;outline-offset:-1px;padding:0}
+#dress #tool #hues button[aria-pressed=true] i{outline-color:#84301e;outline-offset:2px}
+#dress #sizes,#dress #tool div:last-child{border-top:1px solid #b6966e44}#dress #tool button,#prev{height:44px;min-width:44px;font-size:14px}
+#dress #tool #sizes button{width:44px;font-size:22px}#dress #sizes output{font-size:13px}
+#tool #confirm{background:#722017;color:#fff;border-radius:7px}#tool #drop{color:#933022}#tool #turn{flex:1.3}
+#dress #silk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:-3px 0 7px;gap:0}
+#dress #silk button{border-radius:0;box-shadow:none;outline:none;background:none;display:grid;place-items:center}
+#dress #silk button:before{content:'';display:block;width:clamp(23px,6vw,31px);aspect-ratio:1;border-radius:50%;background:var(--silk);box-shadow:inset 3px 3px 6px #ffffff73,inset -2px -2px 5px #0004}
+#dress #silk button[aria-pressed=true]:before,#dress #silk button:focus-visible:before{outline:2px solid #69252e;outline-offset:2px}
+#dress .sheet{display:flex;flex-direction:column}#dress #tool.on+#silk{display:none}#dress .sheet>*:not(.shelf){flex:none}
+#dress #tabs{margin-bottom:6px}#dress #tabs button{padding:0 2px;min-width:0}#dress .shelf{overscroll-behavior:contain;scroll-padding:0 15px}
+#dress .shelf button{padding:0;justify-content:center}#dress .shelf canvas{flex:none}#dress #tool.away{opacity:.72}
+#dress #look{bottom:0}#dress .row{gap:5px}#dress #next{padding:0 clamp(10px,4vw,26px)}
+#write .row{flex:none;flex-wrap:wrap;background:#f8eedc;align-items:center;min-height:46px}#write #warn:not(:empty){flex-basis:100%;order:-1;text-align:center}
+#write input,#write textarea{font-size:17px}#write .names label{min-width:0}#write input{min-height:42px}
+#write .sheet,#done .sheet{overscroll-behavior:contain;scroll-padding-bottom:78px}#done button{flex-shrink:0}
+#app.full[data-at=write] #write .sheet{width:100%;top:auto;bottom:0;left:0;padding:max(7px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));max-height:100%;display:block}
+#app.full #write .mid{margin:6px 0}#app.full #write .main{height:44px}#app.full #write textarea{height:clamp(58px,calc(var(--available) - 186px),145px)}
+#app.full #write .row{position:static}#app.full #write .sheet{scroll-padding:6px}
+#app[data-at=read] #mute span{display:none}#app #after:not(.on) button{pointer-events:none}#app #after{transition:opacity .32s}
+#read #further{position:static;transform:none;height:46px;min-width:68px;padding:0 12px;border:1px solid #e6b97975;border-radius:6px}
+#read #further:disabled{visibility:hidden}
+@media(max-width:370px){#read #after{gap:5px}#read #after button{min-width:0;padding:0 10px;font-size:14px}}
+#app.full.compact #write .sheet{display:grid;grid-template-columns:40% 1fr;gap:5px 14px}
+#app.compact #write .names{display:grid;gap:3px}#app.compact #write .mid{margin:0;display:flex;flex-direction:column}#app.compact #write textarea{flex:1;min-height:46px}
+#app.compact #write .row{grid-column:1/-1}
+@media(max-aspect-ratio:999/1000){
+ #dress .sheet{padding:4px 12px max(10px,env(safe-area-inset-bottom));border-radius:17px 17px 0 0}
+ #dress .shelf{gap:6px;padding:3px 12px 5px;margin:0 -12px 4px;scroll-snap-type:x proximity}
+ #dress .shelf button{width:70px;height:90px;gap:4px;scroll-snap-align:start}#dress .shelf canvas{width:64px;height:64px}
+ #dress #next{height:48px;font-size:16px}#dress #tip{font-size:14px;top:max(12px,env(safe-area-inset-top));padding:4px 60px 4px 14px;line-height:1.55}
+ #dress #look button{width:44px;height:44px}#write .sheet,#done .sheet{border-radius:17px 17px 0 0}
+ #write .sheet{padding-bottom:max(12px,env(safe-area-inset-bottom))}#write textarea{height:clamp(100px,19vh,190px)}
+ #write .main,#done .main{height:50px}#write .names{gap:9px}#done h2{font-size:20px}
+}
+@media(max-height:655px) and (orientation:portrait){#dress .shelf button{width:59px;height:74px;font-size:13px}#dress .shelf canvas{width:49px;height:49px}#dress #tool{margin-bottom:1px}#dress #tabs{margin-bottom:2px}#dress #next{height:44px}#home .signature{margin-bottom:5px}}
+@media(min-aspect-ratio:1/1){#dress .sheet,#done .sheet,#write .sheet{width:clamp(315px,40vw,440px);padding:18px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 14px}#dress .shelf.on{min-height:54px;flex:1;overflow-y:auto}#dress .shelf button{width:68px;height:86px;gap:4px}#dress .shelf canvas{width:61px;height:61px}#dress #look,#dress #tip{right:var(--panel)}#app:is([data-at=dress],[data-at=write],[data-at=done]) #mute{right:calc(var(--panel) + 10px)}}
+@media(min-aspect-ratio:1/1) and (max-height:550px){#dress .sheet,#write .sheet,#done .sheet{width:min(56vw,max(310px,48vw));padding:3px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 10px;justify-content:flex-start}#dress .row{padding-top:2px}#dress #tool{margin-bottom:0}#dress #tabs{margin-bottom:2px}#dress .shelf.on{margin-bottom:0}#dress #tip{display:none}#write .main,#done .line,#done .main{height:44px}#done h2{font-size:17px}#done p{margin:2px 0 4px;font-size:14px}#home .signature{margin-bottom:5px}#home h1{font-size:clamp(22px,7.1vh,35px)}#home .label{font-size:12px}#home .signature .seal{width:30px;height:30px}#home #start{min-width:0;padding:0 14px;min-height:44px;font-size:15px}#home p{font-size:12px}}
+@media(min-aspect-ratio:1/1) and (max-width:620px){#dress #tool.on{grid-template-columns:46% 54%}#dress #tool button,#dress #tool #sizes button{min-width:36px;font-size:13px;width:36px}#dress #sizes output{font-size:11px}#dress #hues i{width:20px;height:20px}#dress #silk button:before{width:21px}#left{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#read #note,#read,#after{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage" aria-hidden="true"></div>
   <div id="wait" role="status"><i></i>비단에 복을 수놓고 있어요<small>새해 복 많이 받으세요</small></div>
-  <section id="home" class="layer"><div class="foot"><div class="signature"><div class="seal">福</div><small class="label">새해 복주머니</small></div><h1>당신에게 <br><strong>복</strong>을 보냅니다</h1><p>비단에 한 땀씩 마음을 수놓아<br>소중한 사람에게 새해 편지를 건네세요.</p><button id="start" class="main">복주머니 꾸미기</button></div></section>
+  <section id="home" class="layer"><div class="foot"><div class="signature"><div class="seal ram"></div><small class="label">2027 정미년 · 붉은 양의 해</small></div><h1>당신에게 <br><strong>복</strong>을 보냅니다</h1><p>비단 복주머니에 마음을 수놓아<br>소중한 사람에게 새해 편지를 건네세요.</p><button id="start" class="main">복주머니 꾸미기</button></div></section>
   <section id="dress" class="layer"><p id="tip"></p>
-    <div id="tool" role="group" aria-labelledby="name"><b id="name"></b><div id="hues" role="group" aria-label="색"></div><div id="sizes" role="group" aria-label="크기"><button id="less" type="button" aria-label="작게">−</button><output id="big"></output><button id="more" type="button" aria-label="크게">+</button></div><div><button id="turn" type="button">돌리기</button><button id="drop" type="button">빼기</button></div></div>
     <div id="look"><button id="west" type="button" aria-label="왼쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M20 15c0-4-4-6-9-6H5m4-5L4 9l5 5"/></svg></button><button id="east" type="button" aria-label="오른쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 4-6 9-6h6m-4-5 5 5-5 5"/></svg></button></div>
     <div class="sheet"><div id="tabs"><button type="button" data-for="tree">주머니</button><button type="button" data-for="fire">등불</button><button type="button" data-for="yard">소품</button><button type="button" data-for="sky">하늘</button></div>
+      <div id="tool" role="group" aria-label="선택한 장식 조절"><b id="name"></b><div id="hues" role="group" aria-label="색"></div><div id="sizes" role="group" aria-label="크기"><button id="less" type="button" aria-label="작게">−</button><output id="big"></output><button id="more" type="button" aria-label="크게">+</button></div><div><button id="turn" type="button">돌리기</button><button id="drop" type="button">빼기</button><button id="confirm" type="button">완료</button></div></div>
       <div id="silk" aria-label="비단 색"></div><div id="tree" class="shelf"></div><div id="fire" class="shelf"></div><div id="yard" class="shelf"></div><div id="sky" class="shelf"></div>
       <div class="row"><span id="left" role="status"></span><button id="next" class="main" type="button">편지 쓰기</button></div></div></section>
   <section id="write" class="layer"><form class="sheet" novalidate>
     <div class="names"><label>받는 사람<input id="to" autocomplete="off" enterkeyhint="next" placeholder="민지"></label><label>보내는 사람<input id="from" autocomplete="off" enterkeyhint="next" placeholder="지은"></label></div>
-    <label class="mid">메시지<textarea id="text" placeholder="새해에는 네가 소망한 일들이 하나씩 이루어지길 바라."></textarea></label>
+    <label class="mid">메시지<textarea id="text" placeholder="붉은 양의 해에는 네가 바라는 일들이 하나씩 이루어지길 바라."></textarea></label>
     <div class="row"><button id="prev" type="button">이전</button><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">다 썼어요</button></div></form></section>
   <section id="done" class="layer"><div class="sheet"><h2>복주머니가 완성됐어요</h2><p id="said" role="status">링크를 가진 사람은 누구나 읽을 수 있어요.</p><input id="link" readonly hidden aria-label="복주머니 주소"><button id="share" class="main">복주머니 보내기</button><div class="row"><button id="preview" class="line">받는 화면 보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div></div></section>
-  <section id="sealed" class="layer"><button id="hit" aria-label="복주머니 열기"></button><div class="tip"><b id="hello"></b>눌러서 열어 보세요<small id="around">끌면 빙 둘러볼 수 있어요</small></div></section>
-  <section id="read" class="layer"><article id="note" tabindex="0"><div id="spoken" aria-live="polite"></div></article><div id="after"><button id="again" class="line">다시 열기</button><button id="mine" class="main">나도 만들기</button></div></section>
+  <section id="sealed" class="layer"><button id="hit" aria-label="복주머니 열기" aria-describedby="hello around"></button><div class="tip"><small class="year">2027 정미년 · 붉은 양의 해</small><b id="hello"></b><span class="opener">편지 열기</span><small id="around">옆으로 끌어 돌려 보세요</small></div></section>
+  <section id="read" class="layer">
+    <canvas id="goldDust" hidden aria-hidden="true"></canvas>
+    <div id="packet" hidden aria-hidden="true">
+      <div class="leaf center"><span>福</span></div><div class="leaf" id="north"></div><div class="leaf" id="south"></div>
+      <div id="wax" class="ram"></div>
+    </div>
+    <button id="skip" class="line" hidden>바로 읽기</button>
+    <article id="note" tabindex="0" aria-label="정미년 새해 편지">
+      <header><div class="ram imprint"></div><small>2027 정미년 · 붉은 양의 해</small><h2>새해 복 많이 받으세요</h2></header>
+      <div id="spoken" aria-live="polite"></div>
+      <canvas id="hills" width="1080" height="160" aria-hidden="true"></canvas>
+    </article>
+    <div id="after"><button id="again" class="line">다시 열기</button><button id="further" hidden>더 읽기 ↓</button><button id="mine" class="main">나도 만들기</button></div></section>
   <section id="plain" class="layer"><article id="letter"></article><button id="back" class="main" type="button">나도 만들기</button></section>
   <button id="mute" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16M9 9l11-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="no" d="M3 3l18 18"/></svg><span>노래 켜기</span></button>
 </div>

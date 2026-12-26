@@ -1,24 +1,46 @@
+import {stationery,reveal} from './newyear.js';
 import {scene} from './stage.js';
 import {tile,stitch,TAU} from './art.js';
 import {sound} from './audio.js';
 import {tidy,letter,chars,encode,decode} from './link.js';
 import {silk,thread,patterns,lines,fabrics,goods,skies,blank,sample,tidyRoom,scale} from './plan.js';
 const $=id=>document.getElementById(id),app=$('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let stage,mode,room=blank(),zone='tree',selection=null,line=-1,preview=false,got,shared='',timers=[],box;
+let stage,mode,room=blank(),zone='tree',selection=null,line=-1,preview=false,got,shared='',cancelReveal,box;
+stationery();
 const fields=['to','from','text'],key='new-year-pouch:v1',clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
 function save(){try{sessionStorage.setItem(key,JSON.stringify({room,text:fields.map(i=>$(i).value)}))}catch{}}
 try{let o=JSON.parse(sessionStorage.getItem(key));if(o){room=tidyRoom(o.room);fields.forEach((k,i)=>$(k).value=o.text[i])}}catch{}
 const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room:stage?room:sample()});
-function fit(){const v=visualViewport;app.style.height=(v?.height||innerHeight)+'px';app.style.top=(v?.offsetTop||0)+'px';
- const w=app.clientWidth,h=app.clientHeight,wide=w>=h,sheet=$(mode)?.querySelector('.sheet'),b=sheet?.getBoundingClientRect();
- if(b){box={x:0,y:0,w:wide?b.left:w,h:wide?h:b.top-app.getBoundingClientRect().top};$('look').style.bottom=(wide?10:b.height+8)+'px'}
- else if(mode==='home')box=wide?{x:w*.36,y:0,w:w*.63,h}:{x:0,y:0,w,h:Math.max(h*.55,h-$('start').parentElement.offsetHeight+74)};
- else box={x:0,y:0,w,h:h*.82};stage?.fit(box)
+function readMore(){
+ const note=$('note'),read=$('read'),active=read.classList.contains('shown');
+ const long=active&&note.scrollHeight-note.clientHeight>3;
+ $('further').hidden=!long;
+ $('further').disabled=long&&note.scrollHeight-note.scrollTop-note.clientHeight<=3;
 }
-addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);
-function show(id){timers.forEach(clearTimeout);timers=[];mode=id;app.dataset.at=id;
+$('note').addEventListener('scroll',readMore,{passive:true});
+$('further').onclick=()=>$('note').scrollBy({top:Math.max(80,$('note').clientHeight*.68),behavior:calm?'auto':'smooth'});
+function fit(){
+ const v=window.visualViewport,height=Math.round(v?.height||innerHeight);
+ app.style.height=height+'px';app.style.top=(v?.offsetTop||0)+'px';app.style.setProperty('--available',height+'px');
+ const w=app.clientWidth,h=app.clientHeight,entry=mode==='write'&&(h<435||innerHeight-h>105||w<600&&h<515);
+ app.classList.toggle('full',entry);app.classList.toggle('compact',entry&&h<245&&w>510);
+ const sheet=$(mode)?.querySelector('.sheet'),b=sheet?.getBoundingClientRect(),wide=b&&b.left>1;
+ if(b){app.style.setProperty('--panel',b.width+'px');box={x:0,y:0,w:wide?b.left:w,h:wide?h:b.top-app.getBoundingClientRect().top};$('look').style.bottom=(wide?10:b.height+8)+'px';
+   if(entry&&sheet.contains(document.activeElement)){
+     const target=document.activeElement.getBoundingClientRect();if(target.bottom>b.bottom-4)sheet.scrollTop+=target.bottom-b.bottom+4;else if(target.top<b.top+4)sheet.scrollTop+=target.top-b.top-4
+   }
+ }else if(mode==='home')box=w>=h?{x:w*.36,y:0,w:w*.63,h}:{x:0,y:0,w,h:Math.max(h*.55,h-$('start').parentElement.offsetHeight+74)};
+ else box={x:0,y:0,w,h:Math.max(h*.64,h-$('hello').parentElement.offsetHeight+42)};
+ if(mode==='read')readMore();stage?.fit(box)
+}
+let resizeId;
+function queueFit(){cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(fit)}
+addEventListener('resize',queueFit);window.visualViewport?.addEventListener('resize',queueFit);window.visualViewport?.addEventListener('scroll',queueFit);
+if(window.ResizeObserver){const ro=new ResizeObserver(queueFit);for(const el of document.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
+for(const [id,next] of [['to','from'],['from','text']])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$(next).focus()}};
+function show(id){cancelReveal?.();cancelReveal=null;mode=id;app.dataset.at=id;
  for(const l of document.querySelectorAll('.layer')){l.classList.toggle('on',l.id===id);l.inert=l.id!==id}
- $('read').classList.remove('unfold','glow','shown');$('after').classList.remove('on');$('spoken').replaceChildren();
+ $('read').classList.remove('unfold','glow','shown');$('after').classList.remove('on');$('spoken').replaceChildren();$('further').hidden=true;
  if(id!=='read')stage?.load(id==='home'?sample():id==='sealed'?got.room:room,id);
  if(id==='home')$('home').classList.add('landed');if(id==='dress')tab(zone);
  if(id==='write')count();if(id==='done'){
@@ -29,10 +51,8 @@ function go(id){history.pushState({id},'',location.href.split('#')[0]);show(id)}
 function sealed(data,test=false){got=data;preview=test;$('hello').textContent=data.from?`${data.from}님이 보낸 복주머니`:'새해 복주머니가 도착했어요';show('sealed');if(!stage)open()}
 function open(){show('read');stage?.open();const {to,from,text}=got;
  $('mine').textContent=preview?'돌아가기':'나도 만들기';$('note').scrollTop=0;
- const at=(ms,fn)=>{if(calm||!stage)fn();else timers.push(setTimeout(fn,ms))};
- at(620,()=>sound.paper());at(1630,()=>$('read').classList.add('glow'));at(2200,()=>{$('read').classList.add('unfold');sound.paper()});
- const note=$('spoken');if(to){let n=document.createElement('b');n.textContent=to+'에게';note.append(n)}note.append(document.createTextNode(text));if(from){let n=document.createElement('em');n.textContent=from+' 드림';note.append(n)}
- at(3200,()=>{$('read').classList.add('shown');$('after').classList.add('on');$('note').focus({preventScroll:true});if(!calm)sound.chime()})
+ const note=$('spoken');note.classList.toggle('long',chars(text).length>78);if(to){let n=document.createElement('b');n.textContent=to+'에게';note.append(n)}note.append(document.createTextNode(text));if(from){let n=document.createElement('em');n.textContent=from+' 드림';note.append(n)}
+ $('note').setAttribute('aria-hidden','true');cancelReveal=reveal(stage,sound,calm||!stage,readMore);
 }
 function route(){if(location.hash){const d=decode(location.hash);if(d)return sealed(d);$('home').querySelector('p').textContent='링크가 잘렸어요. 보낸 분에게 다시 받아 주세요.'}
  let id=history.state?.id;if(id==='done'&&!draft().text)id='write';show(id==='dress'&&!stage?'write':['dress','write','done'].includes(id)?id:'home')}
@@ -42,13 +62,13 @@ function count(){const n=chars($('text').value).length;$('count').textContent=n+
 fields.forEach(k=>$(k).oninput=()=>{count();save()});$('write').querySelector('form').onsubmit=e=>{e.preventDefault();if(!count())return;if(!draft().text.replace(/[\s\u200b-\u200d\ufeff]/g,'')){$('warn').textContent='편지를 써 주세요';return}go('done')};
 $('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview);$('mine').onclick=()=>preview?show('done'):go(stage?'dress':'write');
 $('share').onclick=async()=>{
- if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'새해 복주머니',url:shared});return}catch(e){if(e.name==='AbortError')return}
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'2027 정미년 · 붉은 양의 해, 새해 복 많이 받으세요!',url:shared});return}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(shared);$('said').textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.'}catch{$('said').textContent='아래 주소를 복사해 보내세요.';$('link').hidden=false;$('link').select();fit()}
 };
 $('mute').onclick=()=>sound.toggle();sound.changed=()=>{app.classList.toggle('singing',sound.playing);$('mute').setAttribute('aria-label',sound.playing?'노래 끄기':'노래 켜기')};sound.changed();
 const list=a=>room.items.includes(a)?room.items:room.marks.includes(a)?room.marks:room.paths;
 function refresh(a,objects=false){selection=a;stage.paint(room,a);if(objects)stage.objects();save();
- $('tool').classList.toggle('on',!!a);app.classList.toggle('holding',!!a);
+ const changed=$('tool').classList.contains('on')!==!!a;$('tool').classList.toggle('on',!!a);if(changed)queueFit();app.classList.toggle('holding',!!a);
  if(a){$('name').textContent=(list(a)===room.items?goods:list(a)===room.paths?lines:patterns)[a[0]];$('big').textContent=Math.round(scale(a[4])*100)+'%';$('less').disabled=!a[4];$('more').disabled=a[4]===8;
  Array.from($('hues').children).forEach((b,i)=>b.setAttribute('aria-pressed',a[3]===(room.items.includes(a)?i+1:i)))}
  $('left').textContent={tree:`자수 ${room.marks.length}/60 · 줄 ${room.paths.length}/24`,fire:`등불 ${room.lights}/6`,yard:`소품 ${room.items.length}/20`,sky:skies[room.sky]}[zone];
@@ -74,14 +94,16 @@ function dragButton(b,kind,i){let src;b.onpointerdown=e=>{src=[e.clientX,e.clien
  b.onpointerup=e=>{if(!src||Math.hypot(src[0]-e.clientX,src[1]-e.clientY)<12)return;src=null;if(e.clientX<box.w&&e.clientY<box.h){add(kind,i,stage.point(e.clientX,e.clientY));b.dataset.drag='1';setTimeout(()=>delete b.dataset.drag,350)}}}
 function tools(){
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.for));
- silk.forEach((c,i)=>control('silk',fabrics[i],()=>{room.silk=i;refresh(null,true)}).style.backgroundColor=c);
+ silk.forEach((c,i)=>control('silk',fabrics[i],()=>{room.silk=i;refresh(null,true)}).style.setProperty('--silk',c));
  thread.forEach((c,i)=>{const b=control('hues',['금색','미색','산호색','민트','다홍','하늘색','자주','남색'][i],()=>{if(selection){const obj=room.items.includes(selection);selection[3]=obj?(selection[3]===i+1?0:i+1):i;refresh(selection,obj)}});const dot=document.createElement('i');dot.style.backgroundColor=c;b.append(dot)});
  for(const [names,tab,kind] of [[patterns,'tree','marks'],[goods,'yard','items']])names.forEach((n,i)=>{let b=control(tab,n,()=>{if(!b.dataset.drag)add(kind,i)},icon(tab==='tree'?'mark':'goods',i));dragButton(b,kind,i)});
+ const tree=$('tree');tree.insertBefore(tree.children[patterns.indexOf('양')],tree.children[1]);
  lines.forEach((n,i)=>{const b=control('tree',n,()=>{line=line===i?-1:i;refresh(null,true)},icon('silk',i));b.dataset.stitch=i});
- const tree=$('tree');for(const b of tree.querySelectorAll('[data-stitch]'))tree.insertBefore(b,tree.children[+b.dataset.stitch+2]);
+ for(const b of tree.querySelectorAll('[data-stitch]'))tree.insertBefore(b,tree.children[+b.dataset.stitch+2]);
  ['등불 켜기','하나 끄기'].forEach((n,i)=>control('fire',n,()=>{room.lights=clamp(room.lights+(i?-1:1),0,6);refresh(null)},icon('lamp',i)));
  skies.forEach((name,i)=>control('sky',name,()=>{room.sky=i;refresh(null)},icon('sky',i)));
  for(let [id,d] of [['more',1],['less',-1],['turn',0],['drop',0]])$(id).onclick=()=>{let a=selection;if(!a)return;const l=list(a);if(d)a[4]=clamp(a[4]+d,0,8);else if(id==='turn')a[5]=(a[5]+1)%16;else{l.splice(l.indexOf(a),1);a=null}refresh(a,l===room.items)};
+ $('confirm').onclick=()=>refresh(null,true);
  $('west').onclick=()=>stage.move(-Math.PI/4);$('east').onclick=()=>stage.move(Math.PI/4)
 }
 const delta=(u,v)=>(u-v+384)%256-128;
@@ -95,22 +117,23 @@ function pick(hit){if(hit.item)return hit.item;if(!hit.uv)return null;let [u,v]=
  if(Math.hypot(U-f*X,V-f*Y)<9)return true}x0=x;y0=y
  }})}
 function moveTo(a,h){if(room.items.includes(a)){if(h.p){a[1]=clamp(h.p.x*59+128);a[2]=clamp(h.p.z*59+128)}}else if(h.uv){a[1]=h.uv[0];a[2]=h.uv[1]}}
-function touch(el){let pts=new Map(),drag,dist=0,moved=false;
+function touch(el){let pts=new Map(),drag,dist=0,moved=false,multi=false;
  const gap=()=>{let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)};
  el.onpointerdown=e=>{if(!['dress','sealed'].includes(mode))return;const x=e.clientX,y=e.clientY;pts.set(e.pointerId,{x,y});el.setPointerCapture(e.pointerId);
- if(pts.size>1){dist=gap();moved=true;return}
+ if(pts.size>1){dist=gap();moved=multi=true;return}multi=false;
  const hit=stage.point(x,y),a=mode==='dress'&&line===-1?pick(hit):null;moved=false;
  drag={x,y,a,offset:a&&a.length>6?[delta(a[1],hit.uv[0]),a[2]-hit.uv[1]]:null,path:mode==='dress'&&line>=0&&hit.uv?[line,...hit.uv,[0,4,3][line],4,0,128,128]:null};
  };
  el.onpointermove=e=>{if(!pts.has(e.pointerId)||!drag)return;const {clientX:x,clientY:y}=e;pts.set(e.pointerId,{x,y});if(pts.size>1){const next=gap();if(dist&&next)stage.magnify(next/dist);dist=next;return}
- let dx=x-drag.x,dy=y-drag.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;drag.x=x;drag.y=y;let a=drag.a,p=drag.path;
+ if(multi)return;let dx=x-drag.x,dy=y-drag.y;if(!moved&&Math.hypot(dx,dy)<(mode==='sealed'?10:6))return;moved=true;drag.x=x;drag.y=y;let a=drag.a,p=drag.path;
  if(a){$('tool').classList.add('away');const h=stage.point(x,y);if(drag.offset&&h.uv)h.uv=[(h.uv[0]+drag.offset[0]+256)%256,clamp(h.uv[1]+drag.offset[1],28,164)];moveTo(a,h);if(room.items.includes(a))stage.objects();else stage.paint(room,a)}
  else if(p){const h=stage.point(x,y);if(h.uv&&p.length<166){let u=128+delta(h.uv[0],p[1]),v=clamp(h.uv[1]-p[2]+128);if(Math.hypot(u-p.at(-2),v-p.at(-1))>1){p.push(u,v);stage.paint({...room,paths:[...room.paths,p]},null)}}}
  else stage.move(-dx*.009,dy*.004)
  };
  el.onpointerup=el.onpointercancel=e=>{pts.delete(e.pointerId);$('tool').classList.remove('away');if(!drag)return;
- if(!pts.size&&e.type==='pointerup'){
- if(mode==='sealed'){if(!moved)open()}
+ if(pts.size)return;
+ if(!multi&&e.type==='pointerup'){
+ if(mode==='sealed'){if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)open()}
  else if(mode==='dress'){
  let p=drag.path;if(p){if(!moved){p.splice(6);for(let i=0;i<=255;i+=15)p.push(i,128)}
  if(p.length>=10&&room.paths.length<24&&room.paths.reduce((s,a)=>s+a.length,0)+p.length<=1344){room.paths.push(p);line=-1;refresh(p)}else{refresh(null);$('tip').textContent='줄을 더 그리려면 기존 줄을 빼 주세요'}}

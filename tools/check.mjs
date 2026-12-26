@@ -15,7 +15,57 @@ const legacy=await b.newPage({...PHONE,reducedMotion:'reduce'});setup(legacy);
 await legacy.goto(URL0+'#'+first);await legacy.waitForSelector('#sealed.on');
 assert(await legacy.evaluate(()=>!!window.card.stage));await legacy.click('#hit');
 await legacy.waitForSelector('#read.shown');assert.equal(await legacy.textContent('#spoken'),previous.text);
-await legacy.close();console.log('첫 배포 링크의 장식과 편지 열기 통과');
+const second='bLYw9DoJAEEYHxTUhWngCxwvYehEtjIWtB_AAJlIQ41_BKgqb0BhaEjDByA3sPQQ73MFZYvUmeW8-C0AIAZsldEH0FlOwGY-ZQWe1tlqMoIEAk9iiP5yDbYnO92oa61NAG8Rg8mKA49QywlrmqE83kh5SLHVyRvKCKotRJ0eSAV1yuvtjh7Yel3Q9653PyiO1r94npHBLykVSJanc0Qfj-M2lZFMVBerU16zMwH8BdfZsGsVnGlJUkltwMPoB61';
+await legacy.goto(URL0+'#'+second);await legacy.tap('#sealed.on #hit');await legacy.waitForSelector('#read.shown');
+assert((await legacy.textContent('#spoken')).includes(decode(second).text));
+await legacy.close();console.log('두 이전 배포 링크의 장식과 편지 열기 통과');
+
+// Touch events, not mouse clicks. Shrink the visible area to model an on-screen keyboard.
+const mobile=await b.newPage(PHONE);setup(mobile);
+const cdp=await mobile.context().newCDPSession(mobile);
+const touch=(type,...points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({id,x,y}))});
+const tap=selector=>mobile.tap(selector);
+async function viewport(width,height,selectors){
+ await mobile.setViewportSize({width,height});
+ await mobile.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+ const bad=await mobile.evaluate(list=>list.filter(s=>{
+   const el=document.querySelector(s),r=el.getBoundingClientRect();
+   return r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5||r.height<40||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+ }),selectors);assert.deepEqual(bad,[],`${width}x${height}: ${bad}`)
+}
+await mobile.goto(URL0);await tap('#start');await tap('#tree button:nth-child(2)');
+for(const [w,h] of [[390,760],[430,932],[568,320],[667,375],[844,390],[320,568]]){
+ await viewport(w,h,['#more','#turn','#confirm','#next','#hues button:last-child']);
+ const dots=await mobile.locator('#hues button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().toJSON()));
+ assert(dots.every((d,i)=>!i||dots[i-1].right<=d.x+.5),'겹치지 않는 색상 버튼');
+}
+await tap('#more');await tap('#turn');await tap('#hues button:last-child');await tap('#confirm');
+assert.deepEqual(await mobile.evaluate(()=>card.draft.room.marks[0]),[20,128,95,7,5,1]);
+await tap('#next');await tap('#to');
+for(const [w,h] of [[667,200],[390,340],[320,275]])await viewport(w,h,['#to','#from','#text','#write .main']);
+await mobile.fill('#to','벗');await mobile.press('#to','Enter');assert(await mobile.locator('#from').evaluate(el=>el===document.activeElement));
+await mobile.fill('#from','친구');await mobile.press('#from','Enter');assert(await mobile.locator('#text').evaluate(el=>el===document.activeElement));
+const long=('설'.repeat(19)+'\n').repeat(9)+'새'.repeat(20);
+await mobile.fill('#text',long+'!');assert.match(await mobile.textContent('#warn'),/200/);
+await mobile.fill('#text',long);await tap('#write .main');await viewport(320,568,['#share','#preview','#edit','#redo']);
+assert.equal(decode((await mobile.inputValue('#link')).split('#')[1]).text,long);
+await tap('#preview');await mobile.waitForSelector('#sealed.on');
+await touch('touchStart',[95,220]);await touch('touchMove',[165,220]);await touch('touchEnd');
+assert.notEqual(await mobile.evaluate(()=>card.stage.angle),0);
+await touch('touchStart',[110,230],[210,230]);await touch('touchMove',[55,230],[265,230]);await touch('touchEnd');
+assert.equal(await mobile.evaluate(()=>card.screen),'sealed');
+await tap('#hit');await tap('#skip');await mobile.waitForSelector('#read.shown');
+assert.match(await mobile.textContent('#note header'),/2027 정미년 · 붉은 양의 해새해 복 많이 받으세요/);
+assert((await mobile.textContent('#spoken')).includes(long));
+for(const [w,h] of [[320,568],[844,390],[390,760]])await viewport(w,h,['#further','#again','#mine']);
+await touch('touchStart',[183,440]);await touch('touchMove',[183,404]);await touch('touchMove',[183,369]);await touch('touchEnd');
+await mobile.waitForFunction(()=>document.querySelector('#note').scrollTop>0);
+await mobile.locator('#note').evaluate(el=>el.scrollTop=0);
+await tap('#further');await mobile.waitForFunction(()=>document.querySelector('#note').scrollTop>10);
+await mobile.locator('#note').evaluate(el=>el.scrollTop=el.scrollHeight);await mobile.waitForSelector('#further:disabled',{state:'attached'});assert(await mobile.locator('#further').isHidden());
+await tap('#again');await tap('#hit');await mobile.waitForSelector('#packet:not([hidden]) #wax svg');await mobile.waitForSelector('#read.shown');
+assert.equal(await mobile.locator('#note').evaluate(el=>el.scrollTop),0);await tap('#mine');await mobile.waitForSelector('#done.on');
+await mobile.close();console.log('양 자수, 키보드 화면, 회전·핀치, 바로 읽기, 200자 스크롤 및 재개봉 통과');
 for(const [id,device] of [['desk',DESK],['phone',PHONE]]){
  const p=await b.newPage(device);setup(p);const click=s=>p.locator(s).first().click(),screen=v=>p.waitForFunction(v=>window.card?.screen===v,v),state=()=>p.evaluate(()=>card.draft.room),shot=n=>p.screenshot({path:`.shots/${id}-${n}.jpg`,quality:86});
  await p.addInitScript(()=>{
@@ -23,7 +73,7 @@ for(const [id,device] of [['desk',DESK],['phone',PHONE]]){
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{if(window.failShare)throw Error();window.sent=['copy',url]}}});
  });
  await p.goto(URL0);await screen('home');await p.evaluate(()=>document.fonts.ready);assert(await p.evaluate(()=>!!card.stage));await p.waitForFunction(()=>['#stage','#home .foot'].every(s=>getComputedStyle(document.querySelector(s)).opacity==='1'));await shot('home');await click('#start');await screen('dress');
- assert.equal(await p.locator('#tree button').count(),23);assert.equal(await p.locator('#yard button').count(),18);await click('#silk button:nth-child(3)');await click('#tree button');await click('#more');await click('#turn');await click('#hues button:nth-child(2)');assert.deepEqual((await state()).marks[0],[0,128,95,1,7,1]);await click('#east');await click('#west');await click('#drop');assert.equal((await state()).marks.length,0);
+ assert.equal(await p.locator('#tree button').count(),24);assert.equal(await p.locator('#yard button').count(),18);await click('#silk button:nth-child(3)');await click('#tree button');await click('#more');await click('#turn');await click('#hues button:nth-child(2)');assert.deepEqual((await state()).marks[0],[0,128,95,1,7,1]);await click('#east');await click('#west');await click('#drop');assert.equal((await state()).marks.length,0);
  await click('#tree button');await click('#tree [data-stitch="0"]');let target=await p.evaluate(()=>{const r=document.querySelector('#dress .sheet').getBoundingClientRect();let w=innerWidth>=innerHeight?r.left:innerWidth,h=innerWidth>=innerHeight?innerHeight:r.top;return [w/2,h*.53]});
  await p.mouse.move(...target);await p.mouse.down();await p.mouse.move(target[0]+46,target[1]+20,{steps:6});await p.mouse.up();assert.equal((await state()).paths.length,1);
  await click('#tree [data-stitch="1"]');await p.mouse.click(...target);let band=(await state()).paths[1];assert.equal(band[6],0);assert.equal(band.at(-2),255);await click('#drop');

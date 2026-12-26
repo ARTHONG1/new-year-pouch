@@ -16,6 +16,7 @@ export function scene(el,calm){
  const back=scenery(world),lens=makePost(renderer,world,cam),lighting=lightRoom(renderer,world,sun,rim,amb);
  base.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.receiveShadow=true});
  let room,mode,area,angle=0,tilt=.197,zoom=1,opening=0,startAngle=0,limit=0,slow=0,ratio=0,dirty=true,last=0,selected,zone='tree';
+ const touch=matchMedia('(pointer:coarse)').matches, budget=touch?1250000:2300000;
  const ray=new T.Raycaster(),ground=new T.Plane(V(0,1,0),0);
  function point(x,y){let rect=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(x-rect.left)/rect.width-1,y:1-2*(y-rect.top)/rect.height},cam);
  const hits=ray.intersectObjects([body.bag,items],true),hit=hits.find(h=>h.object===body.bag||h.object.userData.pick),p=ray.ray.intersectPlane(ground,V());
@@ -38,18 +39,18 @@ export function scene(el,calm){
  if(a===selected){let o=add(items,new T.RingGeometry(.28,.3,40),new T.MeshBasicMaterial({color:0xffecaf,side:T.DoubleSide}),x,.017,z);o.rotation.x=-PI/2}}dirty=true}
  function draw(now){requestAnimationFrame(draw);if(document.hidden||!room||!area||!area.h||!area.w)return;
  const t=calm?0:now/1000,e=opening?calm?5:(now-opening)/1000:0;
- if(!dirty&&((calm||e>3.3)||now-last<15))return;
+ if(!dirty&&(calm||e>3.3||mode==='write'||mode==='done'||now-last<(touch&&!opening?28:15)))return;
  if(!dirty&&now-last>44&&now-last<180&&limit<3&&++slow>=20){limit++;slow=0}last=now;dirty=false;
  let {x,y,w,h}=area,W=el.clientWidth,H=el.clientHeight;
- const d=Math.min(Math.max(devicePixelRatio,1.22),2.3,Math.sqrt(2300000/(W*H)))*[1,.84,.68,.54][limit];
+ const d=Math.min(Math.max(devicePixelRatio,1.22),2.3,Math.sqrt(budget/(W*H)))*[1,.84,.68,.54][limit];
  if(d!==ratio||canvas.width!==Math.floor(W*d)||canvas.height!==Math.floor(H*d)){renderer.setSize(Math.floor(W*d),Math.floor(H*d),false);lens.size(canvas.width,canvas.height,0);ratio=d}
  const home=mode==='home',yard=zone==='yard'&&mode==='dress';
  const a=opening?startAngle*(1-fade(e/.7)):home?.052*sin(t*.37):angle;
- const pitch=opening?.18+.18*fade(e/1.65):yard?.63:home?.147+.01*sin(t*.32):tilt;
- const target=yard?.67:1.12+fade(e/1.65)*.36;
+ const pitch=opening?tilt+(.38-tilt)*fade(e/1.65):yard?.63:home?.147+.01*sin(t*.32):tilt;
+ const target=yard?.67:1.12+fade(e/1.65)*.36+fade((e-.92)/.77)*.89;
  const span=yard?5.78:home?(W<H?3.47:3.84):mode==='sealed'&&W<H?3.38:3.64;
  const unit=Math.min(w/span,h/(yard?4.95:home?3.58:3.85));
- const distance=8.45/(opening?1+.16*fade(e/.87):zoom)*(home?1+.008*sin(t*.39):1);
+ const distance=8.45/(opening?zoom+(1.16-zoom)*fade(e/.87):zoom)*(home?1+.008*sin(t*.39):1);
  const focal=8.45*unit;
  cam.fov=2*Math.atan(H/(2*focal))*180/PI;cam.aspect=W/H;
  cam.setViewOffset(W,H,Math.round(W/2-x-w/2),Math.round(H/2-y-h/2),W,H);
@@ -57,7 +58,7 @@ export function scene(el,calm){
  cam.lookAt(0,target,0);cam.updateMatrixWorld();
  back(t,a,room,area,W,H,cam,distance,focal,e);body.animate(t,e);lighting(room,t);
  if(e>0&&e<2.12)renderer.shadowMap.needsUpdate=true;
- light.intensity=fade((e-1.42)/.72)*4.6;
+ light.intensity=fade((e-1.02)/.54)*(10-7*fade((e-1.75)/.8));
  lens.focus.value=distance-(yard?.12:.81)+.45*fade(e/1.5);
  lens.aperture.value=yard?.004:mode==='dress'?.011:.022;
  lens.render(t)
@@ -68,5 +69,7 @@ export function scene(el,calm){
  fit(v){area=v;dirty=true},zone(v){zone=v;zoom=1;dirty=true},
  load(r,m){mode=m;opening=0;angle=0;zoom=1;tilt=.197;paint(r,null);objects()},
  open(){startAngle=angle;opening=performance.now();renderer.shadowMap.needsUpdate=dirty=true},
+ mouth(){const p=V(0,2.28,.23).project(cam);return [(1+p.x)*el.clientWidth*.5,(1-p.y)*el.clientHeight*.5]},
+ finish(){opening=performance.now()-5000;renderer.shadowMap.needsUpdate=dirty=true},
  refresh(){renderer.shadowMap.needsUpdate=dirty=true}}
 }

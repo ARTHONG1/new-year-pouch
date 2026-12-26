@@ -1,3 +1,4 @@
+import {ram} from './ram.js';
 import {thread,scale} from './plan.js';
 export const TAU=Math.PI*2;
 export function tile(w,h=w){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
@@ -27,7 +28,7 @@ export function stitch(g,k,col){
  if(k===0){g.lineWidth=2.3;circle(g,0,0,53);circle(g,0,0,65);g.lineWidth=1.4;circle(g,0,0,50);
  for(let i=0;i<32;i++){g.rotate(TAU/32);g.stroke(new Path2D('M-6 -54Q-6 -60 0 -63Q6 -60 6 -54M-3 -54Q-3 -58 0 -60Q3 -58 3 -54'));circle(g,0,-56,1.35,col)}
  g.scale(.80,.86);g.lineWidth=7.65;g.lineJoin='miter';g.lineCap='square'}
- if(shapes[k])g.stroke(new Path2D(shapes[k]));else if(k===10){circle(g,0,0,22,col);g.fillStyle=col;for(let j=0;j<12;j++){g.rotate(TAU/12);g.fillRect(-2,28,4,11)}}else{
+ if(k===20){g.scale(1.15,1.15);g.lineWidth=3.4;g.stroke(new Path2D(ram))}else if(shapes[k])g.stroke(new Path2D(shapes[k]));else if(k===10){circle(g,0,0,22,col);g.fillStyle=col;for(let j=0;j<12;j++){g.rotate(TAU/12);g.fillRect(-2,28,4,11)}}else{
  const n=k===4?9:5;for(let i=0;i<n;i++){g.rotate(TAU/n);g.beginPath();g.ellipse(0,24,k===4?10:14,17,0,0,TAU);g.stroke();g.fillStyle=col;g.fillRect(-1,14,2,14)}circle(g,0,0,7,col)}g.restore()
 }
 // A satin jacquard repeat, separate from the metallic embroidery mask.
