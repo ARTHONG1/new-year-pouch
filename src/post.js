@@ -30,6 +30,10 @@ void main(){ vec3 c = texture2D(t, vUv).rgb; float o = texture2D(tAo, vUv).r; ve
   return {
     fade: mOut.uniforms.uFade, focus: lens.uFocus, aperture: lens.uAp,
     size(w, h, samples = 0) { if (main.samples !== samples) { main.samples = samples; main.dispose(); } main.setSize(w, h); const a = w >> 1, b = h >> 1; for (const r of [ao, ao2, half, dof]) r.setSize(a, b); chain.forEach((r, i) => r.setSize(Math.max(2, a >> i + 1), Math.max(2, b >> i + 1))); ups.forEach((r, i) => r.setSize(Math.max(2, a >> i + 1), Math.max(2, b >> i + 1))); lens.aspect.value = w / h; mAo.uniforms.px.value.set(1 / a, 1 / b); mSoft.uniforms.px.value.set(1 / a, 1 / b); },
+    dispose() {
+      for(const resource of [main,ao,ao2,half,dof,...chain,...ups,mAo,mSoft,mHalf,mDof,mDown,mUp,mOut,quad.geometry])resource.dispose();
+      flat.clear();
+    },
     render(time) {
       renderer.setRenderTarget(main); renderer.render(scene, camera); lens.uInv.value.copy(camera.projectionMatrixInverse); mAo.uniforms.uK.value = camera.projectionMatrix.elements[5] / 2; const shadows = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false; pass(mAo, ao); pass(mSoft, ao2); pass(mHalf, half); pass(mDof, dof);
       let src = dof; chain.forEach((r, i) => { mDown.uniforms.t.value = src.texture; mDown.uniforms.px.value.set(1 / src.width, 1 / src.height); mDown.uniforms.cut.value = i ? 0 : 1.15; pass(mDown, r); src = r; });

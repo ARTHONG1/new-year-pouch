@@ -8,11 +8,12 @@ import {lightRoom} from './studio.js';
 import {makePost} from './post.js';
 import {lamb} from './lamb.js';
 import {sack} from './silk.js';
-export function scene(el,calm){
- const canvas=document.createElement('canvas');
- const context=canvas.getContext('webgl2',{alpha:true,antialias:false});
- if(!context)throw Error('WebGL 2 미지원');
- const renderer=new T.WebGLRenderer({canvas,context,antialias:false,alpha:true});el.append(canvas);
+export function scene(el,calm,borrowed){
+ const canvas=borrowed?.domElement??document.createElement('canvas');
+ const context=borrowed?.getContext()??canvas.getContext('webgl2',{alpha:true,antialias:false});
+ if(!context||context.isContextLost())throw Error('WebGL 2 미지원');
+ const renderer=borrowed??new T.WebGLRenderer({canvas,context,antialias:false,alpha:true});
+ renderer.toneMapping=T.NoToneMapping;renderer.toneMappingExposure=1;el.append(canvas);
  const world=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.25,70),amb=new T.HemisphereLight(0xffeee0,0xac6550,1.19);
  const sun=new T.DirectionalLight(0xffebcc,2.1),rim=new T.DirectionalLight(0xffd289,3.8),light=new T.PointLight(0xff9a32,0,5);
  sun.position.set(-4,5,4);rim.position.set(2,3,-4);light.position.set(0,2.56,.34);world.add(sun,rim,amb,light);
@@ -29,6 +30,7 @@ export function scene(el,calm){
  }
  // Render the actual models once, before the first full-size frame. No extra WebGL contexts.
  const studio=new T.Scene(),portrait=new T.OrthographicCamera(-1,1,1,-1,.01,10);
+ if(borrowed)studio.background=new T.Color(0xebd9bc);
  const copy=sun.clone();copy.castShadow=false;studio.add(amb.clone(),copy,rim.clone());portrait.position.z=3;
  function thumbnail(g,i){
    const model=prop([i,128,128,0,4,0]);model.position.set(0,0,0);model.rotation.set(.48,-.34,0);studio.add(model);
@@ -70,7 +72,22 @@ export function scene(el,calm){
  lens.render(t)
  }
  frame=requestAnimationFrame(draw);
- return {stop(){cancelAnimationFrame(frame);renderer.dispose()},point,paint,objects,thumbnail,get angle(){return angle},get quality(){return limit},get canvas(){return canvas},
+ function stop(){
+   cancelAnimationFrame(frame);
+   const owned=new Set([world.environment,world.background,sm]);
+   world.traverse(o=>{
+     owned.add(o.geometry);owned.add(o.shadow);if(o.isInstancedMesh)owned.add(o);
+     for(const m of [o.material].flat())if(m){
+       owned.add(m);
+       for(const value of Object.values(m))if(value?.isTexture)owned.add(value);
+       for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture)owned.add(u.value);
+     }
+   });
+   for(const resource of owned)resource?.dispose?.();
+   lens.dispose();world.clear();renderer.setRenderTarget(null);
+   if(!borrowed)renderer.dispose();
+ }
+ return {stop,point,paint,objects,thumbnail,get angle(){return angle},get quality(){return limit},get canvas(){return canvas},
  move(a,b=0){if(!calm)body.tug(a);angle=(angle+a+3*PI)%TAU-PI;tilt=clamp(tilt+b,.06,.65);dirty=true},magnify(f){zoom=clamp(zoom*f,.68,1.68);dirty=true},
  fit(v){area=v;dirty=true},zone(v){zone=v;zoom=1;dirty=true},
  load(r,m){body.reset();mode=m;opening=0;angle=0;zoom=1;tilt=.197;paint(r,null);objects()},

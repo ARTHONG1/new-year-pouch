@@ -3,21 +3,21 @@ import {landscape} from './dawn.js';
 import {ram} from './ram.js';
 
 // The same spiral horns appear as embroidery, lacquer seal and printer's mark.
-export function stationery(){
+export function stationery(root=document){
  const ink=document.createElementNS('http://www.w3.org/2000/svg','svg');
  ink.setAttribute('viewBox','-56 -56 112 112');ink.setAttribute('aria-hidden','true');
  const path=document.createElementNS(ink.namespaceURI,'path');
  path.setAttribute('d',ram);ink.append(path);
- for(const target of document.querySelectorAll('.ram'))target.append(ink.cloneNode(true));
+ for(const target of root.querySelectorAll('.ram'))target.append(ink.cloneNode(true));
  const paper=tile(384),r=rand(1127);
  for(let i=0;i<7600;i++){
    const x=r()*384,y=r()*384,a=r()*TAU,len=1+r()**5*22;
    paper.beginPath();paper.moveTo(x,y);paper.quadraticCurveTo(x+Math.cos(a)*len*.6,y+Math.sin(a)*len*.6+2,x+len*Math.cos(a),y+len*Math.sin(a));
    paper.strokeStyle=r()<.54?'#76330919':'#ffffff99';paper.lineWidth=.25+r()*.82;paper.stroke()
  }
- document.getElementById('read').style.setProperty('--fibres',`url(${paper.canvas.toDataURL()})`);
+ root.getElementById('read').style.setProperty('--fibres',`url(${paper.canvas.toDataURL()})`);
  // An ink landscape in the lower margin. Red sun, ridges lost in mist, a flowering plum.
- const g=document.getElementById('hills').getContext('2d');
+ const g=root.getElementById('hills').getContext('2d');
  const disc=(x,y,s,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,s,0,TAU);g.fill()};
  disc(805,61,39,'#c5402cda');
  for(let i=0;i<4;i++){
@@ -39,8 +39,8 @@ export function stationery(){
 const clamp=t=>Math.max(0,Math.min(1,t));
 const smooth=t=>clamp(t)**2*(3-2*clamp(t));
 // A single clock drives the camera, creases, seal and particles. No stacked timers on replay.
-export function reveal(stage,sound,instant,readMore,id,cinematic=false){
- const el=id=>document.getElementById(id),read=el('read'),note=el('note'),skip=el('skip'),packet=el('packet'),wax=el('wax');
+export function reveal(stage,sound,instant,readMore,id,cinematic=false,root=document){
+ const el=id=>root.getElementById(id),read=el('read'),note=el('note'),skip=el('skip'),packet=el('packet'),wax=el('wax');
  const dawn=el('dawn');let art=id&&!instant?landscape(dawn):null,ring=false;
  const canvas=el('goldDust'),g=canvas.getContext('2d'),r=rand(2027);
  let frame,active=true,w=0,h=0,cardH,center,scale,lit=false,broken=false,rustle=false;

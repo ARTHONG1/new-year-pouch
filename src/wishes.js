@@ -1,12 +1,12 @@
 import {wishes} from './plan.js';
 import {tile,stitch,circle} from './art.js';
 import {landscape} from './dawn.js';
-const $=id=>document.getElementById(id);
+
 function badge(id){
  const g=tile(128);g.translate(64,64);circle(g,0,0,63,'#86291c');g.lineWidth=2;g.strokeStyle='#eac172';circle(g,0,0,56);
  stitch(g,id,'#ffedbb');g.canvas.setAttribute('aria-hidden','true');return g.canvas;
 }
-export function chooser(room,changed){
+export function chooser(room,changed,$){
  const buttons=[2,5,10].map(id=>{
    const button=document.createElement('button');button.type='button';button.dataset.wish=id;
    button.append(badge(id),wishes[id][0],document.createElement('small'));
@@ -39,8 +39,9 @@ function postcard(ids){
  ids.forEach((id,i)=>{const x=540+(i-(ids.length-1)/2)*222;g.drawImage(badge(id),x-54,1154,108,108);g.fillText(wishes[id][0],x,1321)});
  return g.canvas;
 }
+export function printer($){
 let clearPrint;
-export function imprint(ids=[]){
+return function imprint(ids=[]){
  clearPrint?.();clearPrint=null;
  const img=$('print'),keep=$('keep'),send=$('sendPrint'),status=$('privacy');
  $('wishes').replaceChildren();$('souvenir').hidden=$('wishes').hidden=!ids.length;
@@ -90,4 +91,5 @@ export function imprint(ids=[]){
    try{await navigator.share({files:[file]})}catch(e){if(active&&e.name!=='AbortError')status.textContent='그림을 길게 눌러 저장하거나 공유해 주세요.'}
    finally{if(active)send.disabled=false}
  };
+}
 }

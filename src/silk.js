@@ -53,6 +53,8 @@ function fabric(){
  embroidery.wrapS=damask.wrapS=damask.wrapT=T.RepeatWrapping;damask.colorSpace=T.NoColorSpace;
  const color=new T.Color(),pearl=new T.Color(0xffefd7);
  const mat=new T.MeshPhysicalMaterial({map:embroidery,side:T.DoubleSide,sheen:.52,sheenRoughness:.47,roughness:.48,anisotropy:.66,anisotropyRotation:1.57});
+ // These belong to this fabric but only live on the compiled shader, not mat.uniforms.
+ mat.addEventListener('dispose',()=>{damask.dispose();weave.dispose()});
  mat.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,{dye:{value:color},brocade:{value:damask},weave:{value:weave}});
    shader.vertexShader='attribute float compression; varying float occlusion;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n occlusion=compression;');

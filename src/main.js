@@ -1,17 +1,22 @@
 import {departure,fromVillage} from './bridge.js';
-import {chooser,imprint} from './wishes.js';
+import {chooser,printer} from './wishes.js';
 import {stationery,reveal} from './newyear.js';
 import {phrases} from './greeting.js';
 import {miniature} from './keepsake.js';
 import {tile,stitch,TAU} from './art.js';
-import {sound} from './audio.js';
+import {drafts,newSlot} from './drafts.js';
+import {ornament} from './emblem.js';
 import {tidy,letter,chars,encode,decode,problem} from './link.js';
-import {silk,thread,patterns,lines,fabrics,goods,skies,blank,sample,tidyRoom,scale,edition,editions,wishes} from './plan.js';
-const $=id=>document.getElementById(id),app=$('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+import {silk,thread,patterns,lines,fabrics,goods,skies,blank,tidyRoom,scale,edition,editions,wishes} from './plan.js';
+export function compose({root=document,sound,homigot,host,scene}){
+const lifetime=new AbortController(),signal=lifetime.signal,store=drafts(!!host);
+const giftRoot=['localhost','127.0.0.1'].includes(location.hostname)?`http://${location.hostname}:5186/`:'https://arthong1.github.io/new-year-pouch/';
+const $=id=>root.getElementById(id),app=$('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stage,mode,room={...blank(),wishes:[5]},zone='tree',selection=null,line=-1,preview=false,got,shared='',cancelReveal,box;
-stationery();
+stationery(root);
+const imprint=printer($);
 const resetPhrases=phrases($);
-let preset=5,replay=false,tooling=false,flat=false,replying=false,lastDraft='';
+let preset=5,replay=false,tooling=false,flat=false,replying=false;
 const hero=()=>mode==='home'?edition(preset):mode==='sealed'?got.room:room;
 function display(){
  const r=hero();
@@ -28,55 +33,41 @@ for(const id of [2,5,10]){
  b.dataset.design=id;b.append(g.canvas,wishes[id][0]);b.setAttribute('aria-label',wishes[id].join(' · '));b.onclick=()=>{explicitPreset=true;choose(id)};$('presets').append(b);
 }
 choose(5);
-const fields=['to','from','text'],key='new-year-pouch:v1',clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
-// The URL never contains a draft identifier. A new card gets its own tab-local slot.
-const memory=new Map();let slot='',undo=null;
-try{lastDraft=sessionStorage.getItem(key+':latest')||''}catch{}
-function stored(id){try{return memory.get(id)||sessionStorage.getItem(key+id)}catch{return memory.get(id)}}
-function remember(){
- if(!manual.includes(slot))manual.unshift(slot);
- lastDraft=slot;
- try{sessionStorage.setItem(key+':latest',slot);sessionStorage.setItem(key+':manual',JSON.stringify(manual))}catch{}
-}
-let manual=[];
-try{manual=JSON.parse(sessionStorage.getItem(key+':manual')||'[]').filter(k=>typeof k==='string'&&(!k||/^:[a-z0-9-]{1,44}$/.test(k))&&stored(k))}catch{}
-if(stored('')&&!manual.includes(''))manual.push('');
+const fields=['to','from','text'],clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
+let slot,separate=false,undo=null,composing=false,ro;
 function listDrafts(){
- const picker=$('drafts');picker.replaceChildren();
- for(const [i,k] of manual.entries()){
-   let text='';try{text=JSON.parse(stored(k)).text[2]}catch{}
-   const label=`편지 ${manual.length-i} · ${typeof text==='string'&&text?chars(text.slice(0,4000)).length+'자':'작성 전'}`;
-   picker.add(new Option(label,k,false,k===lastDraft));
+ const picker=$('drafts'),ids=store.entries();picker.replaceChildren();
+ // A reply or a village import must never supersede the writer's own draft.
+ if(!host)ids.sort((a,b)=>Number(!!store.load(a).separate)-Number(!!store.load(b).separate));
+ for(const [i,k] of ids.entries()){
+   const v=store.load(k),text=v.text[2];
+   const when=v.editedAt?new Date(v.editedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'이전';
+   picker.add(new Option(`${v.separate?'별도 편지':'편지'} ${ids.length-i} · ${when} · ${text?chars(text).length+'자':'작성 전'}`,k));
  }
- picker.hidden=manual.length<2;
- $('resume').hidden=!stored(lastDraft)&&!stored('');
+ picker.hidden=!ids.length;$('resume').hidden=!ids.length;
+ picker.onchange=()=>{$('eraseDraft').hidden=!store.current(picker.value)};picker.onchange();
+ $('eraseDraft').onclick=()=>{if(confirm('선택한 초안을 삭제할까요? 이미 보낸 선물은 그대로예요.')){store.remove(picker.value);listDrafts()}};
 }
-
-const updateChooser=chooser(room,()=>{stage?.paint(room,null);save();queueFit()});
+const updateChooser=chooser(room,()=>{if(stage)stage.paint(room,null);else display();save();queueFit()},$);
 function save(){
- const data=JSON.stringify({room,text:fields.map(i=>$(i).value),undo,replying});memory.set(slot,data);
- try{sessionStorage.setItem(key+slot,data)}catch{/* Private mode: keep this tab usable. */}
+ if(!store.current(slot))slot=newSlot();
+ const saved=store.save(slot,{room,text:fields.map(i=>$(i).value),undo,replying,separate});
+ $('draftWarning').hidden=!!saved;return saved;
 }
 function setRoom(r){delete room.wishes;Object.assign(room,r);updateChooser()}
-function loadSlot(id){
- slot=typeof id==='string'&&/^:[a-z0-9-]{1,44}$/.test(id)?id:'';
- let data,saved;
- try{data=JSON.parse(memory.get(slot)||sessionStorage.getItem(key+slot));
-   if(data&&Array.isArray(data.text)&&data.text.length===3&&data.text.every(v=>typeof v==='string'))saved=tidyRoom(data.room);
- }catch{}
- replying=!!(saved&&data.replying);resetPhrases();undo=null;zone='tree';selection=null;line=-1;
- if(saved&&data.undo)try{undo=tidyRoom(data.undo)}catch{}
- setRoom(saved||{...blank(),wishes:[5]});fields.forEach((k,i)=>$(k).value=saved?data.text[i]:'');
+function loadSlot(id,data=store.load(id)){
+ slot=store.current(id)?id:newSlot();
+ separate=!!data?.separate;replying=!!data?.replying;resetPhrases();undo=data?.undo||null;zone='tree';selection=null;line=-1;
+ setRoom(data?.room||{...blank(),wishes:[5]});fields.forEach((k,i)=>$(k).value=data?.text[i]||'');
 }
-loadSlot(history.state?.slot);
-const newSlot=()=>':'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+loadSlot(host?host.initial?.slot:history.state?.slot);
 function fresh(reply){
  if(mode!=='read'||preview)return;
- const id=got.room.wishes?.[0];loadSlot(newSlot());
+ const id=got.room.wishes?.[0];loadSlot(newSlot());separate=true;
  if(reply){replying=true;$('to').value=got.from;setRoom(edition(id===5?2:id===2?10:5))}
  save();go(reply||!stage?'write':'dress');
 }
-const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room:stage||room.marks.length||room.items.length||room.paths.length?room:{...sample(),...(room.wishes?{wishes:room.wishes}:{})}});
+const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room});
 function readMore(){
  const note=$('note'),read=$('read'),active=read.classList.contains('shown');
  const long=active&&note.scrollHeight-note.clientHeight>3;
@@ -86,14 +77,15 @@ function readMore(){
 $('note').addEventListener('scroll',readMore,{passive:true});
 $('further').onclick=()=>$('note').scrollBy({top:Math.max(80,$('note').clientHeight*.68),behavior:calm?'auto':'smooth'});
 function fit(){
+ if(signal.aborted||!mode)return;
  const v=window.visualViewport,height=Math.round(v?.height||innerHeight);
  app.style.height=height+'px';app.style.top=(v?.offsetTop||0)+'px';app.style.setProperty('--available',height+'px');
  const w=app.clientWidth,h=app.clientHeight,entry=mode==='write'&&(h<435||innerHeight-h>105||w<600&&h<515);
- app.classList.toggle('full',entry);app.classList.toggle('typing',entry&&(h<300||innerHeight-h>105||document.activeElement?.matches('#write input,#write textarea')));app.classList.toggle('compact',entry&&h<245&&w>510);
+ app.classList.toggle('full',entry);app.classList.toggle('typing',entry&&(h<300||innerHeight-h>105||root.activeElement?.matches('#write input,#write textarea')));app.classList.toggle('compact',entry&&h<245&&w>510);
  const sheet=$(mode)?.querySelector('.sheet'),b=sheet?.getBoundingClientRect(),wide=b&&b.left>1;
  if(b){app.style.setProperty('--panel',b.width+'px');box={x:0,y:0,w:wide?b.left:w,h:wide?h:b.top-app.getBoundingClientRect().top};$('look').style.bottom=(wide?10:b.height+8)+'px';
-   if(entry&&sheet.contains(document.activeElement)){
-     const target=document.activeElement.getBoundingClientRect();if(target.bottom>b.bottom-4)sheet.scrollTop+=target.bottom-b.bottom+4;else if(target.top<b.top+4)sheet.scrollTop+=target.top-b.top-4
+   if(entry&&sheet.contains(root.activeElement)){
+     const target=root.activeElement.getBoundingClientRect();if(target.bottom>b.bottom-4)sheet.scrollTop+=target.bottom-b.bottom+4;else if(target.top<b.top+4)sheet.scrollTop+=target.top-b.top-4
    }
  }else if(mode==='home')box=w>=h?{x:w*.36,y:0,w:w*.63,h}:{x:0,y:0,w,h:Math.max(h*.37,h-$('start').closest('.foot').offsetHeight+42)};
  else box={x:0,y:0,w,h:Math.max(h*.64,h-$('hello').parentElement.offsetHeight+42)};
@@ -102,10 +94,10 @@ function fit(){
  stage?.fit(box)
 }
 let resizeId;
-function queueFit(){cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(fit)}
+function queueFit(){if(signal.aborted)return;cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(fit)}
 $('write').addEventListener('focusin',queueFit);$('write').addEventListener('focusout',queueFit);
-addEventListener('resize',queueFit);window.visualViewport?.addEventListener('resize',queueFit);window.visualViewport?.addEventListener('scroll',queueFit);
-if(window.ResizeObserver){const ro=new ResizeObserver(queueFit);for(const el of document.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
+addEventListener('resize',queueFit,{signal});window.visualViewport?.addEventListener('resize',queueFit,{signal});window.visualViewport?.addEventListener('scroll',queueFit,{signal});
+if(window.ResizeObserver){ro=new ResizeObserver(queueFit);for(const el of root.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
 for(const [id,next] of [['to','from'],['from','text']])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$(next).focus()}};
 function show(id){
  if(id==='dress'&&!stage)id='write';
@@ -115,11 +107,11 @@ function show(id){
    try{
      const data=draft(),code=encode(data),check=decode(code);
      if(!check||fields.some(k=>check[k]!==data[k]))throw Error('일부 문자를 확인해 주세요.');
-     shared=location.href.split(/[?#]/)[0]+'#'+code;
+     shared=giftRoot+'#'+code;
    }catch(err){show('write');$('warn').textContent=err.message;return}
  }
  cancelReveal?.();cancelReveal=null;mode=id;app.dataset.at=id;
- for(const l of document.querySelectorAll('.layer')){l.classList.toggle('on',l.id===id);l.inert=l.id!==id}
+ for(const l of root.querySelectorAll('.layer')){l.classList.toggle('on',l.id===id);l.inert=l.id!==id}
  $('read').classList.remove('unfold','glow','shown');$('after').classList.remove('on');$('spoken').replaceChildren();$('further').hidden=true;
  if(id!=='read'){imprint();display()}
  if(id==='home'){
@@ -128,56 +120,68 @@ function show(id){
  }
  const sheet=$(id).querySelector('.sheet');if(sheet)sheet.scrollTop=0;
  if(id==='home')$('home').classList.add('landed');if(id==='dress')tab(zone);
- if(id==='write')count();if(id==='done'){
+ if(id==='write'){count();if(flat)Array.from($('simple').children).forEach((el,i)=>el.value=[room.silk,(room.marks[0]?.[0]??-1)+1,room.marks[0]?.[3]??0][i])}if(id==='done'){
  const data=draft();$('review').open=false;
  $('addressee').textContent=(data.to?data.to+'에게':'새해 편지')+(data.from?' · '+data.from+' 드림':'')+'  ·  내용 확인';
  $('reviewText').textContent=data.text;
  $('link').value=shared;$('link').hidden=true;$('said').textContent=(replying?'답장은 받았던 대화방을 골라 보내세요. ':'')+'링크를 가진 사람은 누구나 읽을 수 있어요.'}
  fit();document.fonts?.ready.then(fit)
 }
-function go(id){history.pushState({id,slot,internal:true},'',location.href.split('#')[0]);show(id)}
+function state(){return {id:['read','sealed'].includes(mode)?(preview==='demo'?'home':'done'):mode,slot}}
+function go(id){if(host){show(id);host.step(state());return}history.pushState({id,slot,internal:true},'',location.href.split('#')[0]);show(id)}
 // Do not replace the writer with the studio once the visitor has started working.
 function keepWriter(){
- if(mode==='write'&&history.state?.id==='dress'){
+ if(!host&&mode==='write'&&history.state?.id==='dress'){
    try{history.replaceState({...history.state,id:'write'},'',location.href)}catch{}
  }
 }
 for(const event of ['pointerdown','focusin','input'])$('write').addEventListener(event,keepWriter,true);
 function sealed(data,test=false,again=false){replay=again;got=data;preview=test;$('hello').textContent=data.from?`${data.from}${data.from.endsWith('님')?'':'님'}이 보낸 복주머니`:'새해 복주머니가 도착했어요';show('sealed');if(flat)open()}
-function open(){if(mode!=='sealed')return;show('read');stage?.open();const {to,from,text}=got;
+$('instantRead').onclick=()=>open(true);
+function open(instant=false){if(mode!=='sealed')return;show('read');stage?.open();const {to,from,text}=got;
  imprint(got.room.wishes);$('returnGift').hidden=!!preview;
  $('mine').textContent=preview==='demo'?'처음으로':preview?'돌아가기':'나도 만들기';$('note').scrollTop=0;
  const note=$('spoken');note.classList.toggle('long',chars(text).length>78);if(to){let n=document.createElement('b');n.textContent=to+'에게';note.append(n)}note.append(document.createTextNode(text));if(from){let n=document.createElement('em');n.textContent=from+' 드림';note.append(n)}
- $('note').setAttribute('aria-hidden','true');$('again').hidden=!stage;
- cancelReveal=reveal(stage,sound,calm||!stage,readMore,got.room.wishes?.[0],replay);
+ $('note').setAttribute('aria-hidden','true');$('again').hidden=false;
+ cancelReveal=reveal(stage,sound,instant||calm||!stage,readMore,got.room.wishes?.[0],replay,root);
 }
 const intro=$('home').querySelector('p'),normalIntro=Array.from(intro.childNodes);
-function route(){intro.replaceChildren(...normalIntro);if(location.hash){
+function route(){intro.replaceChildren(...normalIntro);$('receiveDraft').hidden=true;if(location.hash){
  const gift=fromVillage(location.hash);
  if(gift){
-   loadSlot(newSlot());setRoom(gift);save();
+   loadSlot(newSlot());separate=true;setRoom(gift);save();
    const id=flat?'write':'dress';
    // Consume only the bridge entry, not the received letter or the previous editor.
    try{history.replaceState({id,slot},'',location.pathname)}catch{}
    show(id);if(stage)$('tip').textContent='새해마을에서 담아 온 복 · 자유롭게 꾸며 보세요';
    return;
  }
- const d=decode(location.hash);if(d)return sealed(d);$('home').querySelector('p').textContent='링크가 잘렸어요. 보낸 분에게 다시 받아 주세요.'}
+ const d=decode(location.hash);if(d)return sealed(d);intro.textContent='지원하지 않는 형식이거나 링크가 잘렸어요. 보낸 분에게 전체 링크를 다시 받아 주세요.';return show('home')}
+ if(!history.state?.id&&store.incoming())$('receiveDraft').hidden=false;
  if(slot!==(history.state?.slot||''))loadSlot(history.state?.slot);
  let id=history.state?.id;if(id==='done'&&!draft().text)id='write';show(id==='dress'&&!stage?'write':['dress','write','done'].includes(id)?id:'home')}
-addEventListener('popstate',route);addEventListener('hashchange',route);
+if(!host){
+ addEventListener('popstate',route);addEventListener('hashchange',route);
+ homigot($,()=>mode==='read'&&!preview?got?.room:null);
+ $('receiveDraft').onclick=()=>{
+   const data=store.incoming();if(!data){$('receiveDraft').hidden=true;return}
+   loadSlot(newSlot(),data);separate=true;if(save())store.decline();go('write');
+ };
+}
+function freshSlot(){if(!host)store.decline();loadSlot(newSlot())}
 $('quick').onclick=()=>{
- loadSlot(stored('')?newSlot():'');setRoom(edition(preset));save();remember();go('write');
+ freshSlot();setRoom(edition(preset));save();go('write');
 };
-$('resume').onclick=()=>{loadSlot(!$('drafts').hidden?$('drafts').value:stored(lastDraft)?lastDraft:'');remember();go('write')};
-$('reuse').onclick=()=>{const design=tidyRoom(draft().room);loadSlot(newSlot());setRoom(design);save();go('write')};
+$('resume').onclick=()=>{loadSlot($('drafts').value);save();go('write')};
+$('reuse').onclick=()=>{const design=tidyRoom(draft().room);loadSlot(newSlot());separate=true;setRoom(design);save();go('write')};
 $('demo').onclick=()=>sealed({to:'우리 반 친구들',from:'선생님',text:'발표가 끝날 때마다 가장 먼저 박수를 쳐 주던 너희가 생각나.\n\n덕분에 작은 목소리도 교실 끝까지 닿을 수 있었어. 새해에도 서로에게 그런 친구가 되어 주자.',room:edition(preset)},'demo');
 $('start').onclick=()=>{
- loadSlot(stored('')?newSlot():'');
+ freshSlot();
  if(preset!==5||explicitPreset)setRoom(edition(preset));
- save();remember();go(stage?'dress':'write');
+ save();go(stage?'dress':'write');
 };$('next').onclick=()=>go('write');
 $('prev').onclick=()=>{
+ if(host)return host.back();
  if(history.state?.internal&&history.length>1)history.back();
  else go(stage?'dress':'home');
 };
@@ -188,13 +192,18 @@ function count(){
  $('warn').textContent=msg==='편지를 써 주세요'?'':msg;
  return !$('warn').textContent;
 }
-fields.forEach(k=>$(k).oninput=()=>{count();save();if(manual.includes(slot)&&lastDraft!==slot)remember()});
+fields.forEach(k=>{
+ const field=$(k);
+ field.oncompositionstart=()=>composing=true;
+ field.oncompositionend=()=>{composing=false;count();save()};
+ field.oninput=()=>{if(!composing){count();save()}};
+});
 $('write').querySelector('form').onsubmit=e=>{
- e.preventDefault();if(!count())return;
+ e.preventDefault();if(composing||!count())return;
  try{encode(draft())}catch(err){$('warn').textContent=err.message;return}
  save();go('done');
 };
-$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>sealed(decode(shared.split('#')[1]),true);$('again').onclick=()=>sealed(got,preview,true);$('mine').onclick=()=>preview==='demo'?show('home'):preview?show('done'):fresh(false);
+$('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview').onclick=()=>{sealed(decode(shared.split('#')[1]),true);host?.step({id:'preview',slot})};$('again').onclick=()=>sealed(got,preview,true);$('mine').onclick=()=>preview==='demo'?show('home'):preview?(host?host.back():show('done')):fresh(false);
 $('reply').onclick=()=>fresh(true);
 $('village').onclick=()=>{
  if(mode!=='read'||preview||!got)return;
@@ -206,10 +215,10 @@ async function send(copyOnly){
  const url=shared,button=$(copyOnly?'copy':'share');if(button.disabled||mode!=='done')return;button.disabled=true;
  try{
    if(!copyOnly&&navigator.share&&matchMedia('(pointer:coarse)').matches)try{
-     await navigator.share({title:'2027 정미년 · 붉은 양의 해, 새해 복 많이 받으세요!',url});return
-   }catch(e){if(url!==shared||mode!=='done')return;if(e.name==='AbortError'){$('said').textContent='다시 공유하거나 링크를 복사해 보내세요.';return}}
-   try{await navigator.clipboard.writeText(url);if(url===shared)$('said').textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.'}
-   catch{if(url!==shared||mode!=='done')return;$('said').textContent='아래 주소를 길게 눌러 복사한 뒤 대화방에 붙여넣으세요.';$('link').hidden=false;$('link').select();fit()}
+     await navigator.share({title:'2027 정미년 · 붉은 양의 해, 새해 복 많이 받으세요!',url});if(!signal.aborted&&url===shared)$('said').textContent='공유창을 닫았어요. 대화방에서 전송을 확인하세요.';return
+   }catch(e){if(signal.aborted||url!==shared||mode!=='done')return;if(e.name==='AbortError'){$('said').textContent='다시 공유하거나 링크를 복사해 보내세요.';return}}
+   try{await navigator.clipboard.writeText(url);if(!signal.aborted&&url===shared)$('said').textContent='링크를 복사했어요. 카카오톡에 붙여넣으세요.'}
+   catch{if(signal.aborted||url!==shared||mode!=='done')return;$('said').textContent='아래 주소를 길게 눌러 복사한 뒤 대화방에 붙여넣으세요.';$('link').hidden=false;$('link').select();fit()}
  }finally{button.disabled=false}
 };
 $('mute').onclick=()=>sound.toggle();sound.changed=()=>{app.classList.toggle('singing',sound.playing);$('mute').setAttribute('aria-label',sound.playing?'노래 끄기':'노래 켜기')};sound.changed();
@@ -226,10 +235,10 @@ function refresh(a,objects=false){selection=a;stage.paint(room,a);if(objects)sta
    $('sets').children[i].setAttribute('aria-pressed',same);if(same)$('left').textContent=name+' · '+wishes[id][0];
  });
  for(let [id,i] of [['silk',room.silk],['sky',room.sky]])Array.from($(id).children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
- document.querySelectorAll('[data-stitch]').forEach((b,i)=>b.setAttribute('aria-pressed',line===i));$('fire').firstChild.disabled=room.lights>=6;$('fire').lastChild.disabled=!room.lights
+ root.querySelectorAll('[data-stitch]').forEach((b,i)=>b.setAttribute('aria-pressed',line===i));$('fire').firstChild.disabled=room.lights>=6;$('fire').lastChild.disabled=!room.lights
 }
-function tab(id){zone=id;line=-1;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.for===id));
- for(let l of document.querySelectorAll('.shelf'))l.classList.toggle('on',l.id===zone);$('silk').hidden=zone!=='tree';stage.zone(id);refresh(null,true);fit()}
+function tab(id){zone=id;line=-1;root.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.for===id));
+ for(let l of root.querySelectorAll('.shelf'))l.classList.toggle('on',l.id===zone);$('silk').hidden=zone!=='tree';stage.zone(id);refresh(null,true);fit()}
 function add(kind,i,hit){line=-1;const obj=kind==='items',l=room[kind];if(l.length>=(obj?20:60)){$('tip').textContent='먼저 장식을 하나 빼 주세요';return}
  const angle=stage.angle+(l.length%2?1:-1)*Math.ceil(l.length%5/2)*.48;
  let pos=obj?[128+Math.round(99*Math.sin(angle+.5)),128+Math.round(99*Math.cos(angle+.5))]:hit?.uv??[Math.round((angle/TAU+1.5)%1*255),[95,116,71][Math.floor(l.length/5)%3]];
@@ -253,7 +262,7 @@ function tools(){
    button.style.setProperty('--fabric',silk[color]);button.setAttribute('aria-label',name+' · '+wishes[id][0]+' 세트 적용');
  });
  $('restore').onclick=()=>{if(undo){setRoom(undo);undo=null;stage.load(room,'dress');refresh(null)}};
- document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.for));
+ root.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.for));
  silk.forEach((c,i)=>control('silk',fabrics[i],()=>{room.silk=i;refresh(null,true)}).style.setProperty('--silk',c));
  thread.forEach((c,i)=>{const b=control('hues',['금색','미색','산호색','민트','다홍','하늘색','자주','남색'][i],()=>{if(selection){const obj=room.items.includes(selection);selection[3]=obj?(selection[3]===i+1?0:i+1):i;refresh(selection,obj)}});const dot=document.createElement('i');dot.style.backgroundColor=c;b.append(dot)});
  for(const [names,tab,kind] of [[patterns,'tree','marks'],[goods,'yard','items']])names.forEach((n,i)=>{let b=control(tab,n,()=>{if(!b.dataset.drag)add(kind,i)},icon(tab==='tree'?'mark':'goods',i));dragButton(b,kind,i)});
@@ -304,25 +313,66 @@ function touch(el){let pts=new Map(),drag,dist=0,moved=false,multi=false;
 }
 $('hit').onclick=e=>{if((!e.detail||!stage)&&mode==='sealed')open()};
 function fallback(){
- stage?.stop();stage=null;flat=true;app.classList.remove('ready');app.classList.add('flat');$('stage').replaceChildren();
- $('start').hidden=$('redo').hidden=$('again').hidden=true;
+ stage?.stop();stage=null;flat=true;app.classList.add('flat');app.classList.remove('ready');app.classList.add('flat');$('stage').replaceChildren();
+ $('start').hidden=$('redo').hidden=true;
+ if(!$('simple')){
+   const row=document.createElement('div');row.id='simple';
+   for(const [label,options,set] of [['비단',fabrics,i=>room.silk=i],['자수',['없음',...patterns],i=>room.marks=i?[[i-1,128,95,room.marks[0]?.[3]||0,6,0]]:[]],['실',['금색','미색','산호','민트','다홍','하늘','자주','남색'],i=>{if(room.marks[0])room.marks[0][3]=i}]]){
+     const menu=document.createElement('select');menu.setAttribute('aria-label',label);
+     options.forEach((v,i)=>menu.add(new Option(label+' · '+v,i)));
+     menu.onchange=()=>{set(+menu.value);save();display()};row.append(menu);
+   }
+   $('bless').after(row);
+ }
+
  if(mode==='sealed')open();else if(mode==='read'){if(!$('skip').hidden)$('skip').click();else cancelReveal?.()}
  else if(mode==='dress')go('write');else{display();fit()}
 }
 function upgrade(){
  try{
-   stage=window.PouchStudio.scene($('stage'),calm);
-   touch($('stage'));touch($('hit'));stage.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
+   stage=(scene||window.PouchStudio.scene)($('stage'),calm,host?.renderer);
+   touch($('stage'));touch($('hit'));stage.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true,signal});
    if(mode==='read'){stage.load(got.room,'sealed');stage.finish();$('again').hidden=false;fit()}
-   else if(mode==='write'&&history.state?.id==='dress'){
+   else if(!host&&mode==='write'&&history.state?.id==='dress'){
      show('dress');$('tip').textContent='모아 온 복을 자유롭게 꾸며 보세요';
    }else{display();fit()}
    $('stage').classList.add('on');app.classList.add('ready');$('start').disabled=false;$('redo').hidden=false;
- }catch(e){console.info('3D 미지원',e.message);fallback()}
+ }catch{fallback()}
 }
 $('start').disabled=true;$('redo').hidden=true;
-route();$('wait').classList.add('off');
-window.card={get stage(){return stage},get screen(){return mode},get draft(){return draft()},sound,decode,encode};
+$('wait').classList.add('off');
+if(host){
+ $('mute').hidden=true;$('wearMade').hidden=false;
+ $('wearMade').onclick=()=>{if(mode==='done'){save();host.wear(ornament(room))}};
+ $('reuse').hidden=true;
+ function restore(s){
+   if(!s||s.id==='home')return show('home');
+   if(!store.load(s.slot)){show('home');intro.textContent='이 탭에서 초안을 찾지 못했어요. 새 선물을 만들 수 있어요.';return}
+   if(slot!==s.slot)loadSlot(s.slot);
+   if(s.id==='preview'){show('done');if(mode==='done')sealed(decode(shared.split('#')[1]),true)}
+   else show(['dress','write','done'].includes(s.id)?s.id:'home');
+ }
+ const api={state,restore,back(){
+   if(!$('suggestions').hidden){$('cancelPhrase').click();return true}
+   if(mode==='dress'&&(selection||line>=0)){line=-1;refresh(null,true);return true}
+   if(preview==='demo'&&['read','sealed'].includes(mode)){show('home');return true}
+   return false;
+ },offer(){return mode!=='home'&&save()&&store.offer(slot)},dispose(){
+   if(signal.aborted)return;lifetime.abort();ro?.disconnect();cancelAnimationFrame(resizeId);cancelReveal?.();imprint();stage?.stop();stage=null;
+ }};
+ try{
+   show('home');
+   if(navigator.connection?.saveData)fallback();else upgrade();
+   if(host.initial)restore(host.initial);
+   else if(host.preset||!store.entries().length){
+     loadSlot(newSlot());setRoom(edition(host.preset||5));save();show(stage?'dress':'write');
+   }
+   return api;
+ }catch(err){api.dispose();throw err}
+}
+route();
+if(navigator.webdriver&&['127.0.0.1','localhost'].includes(location.hostname))window.card={get stage(){return stage},get screen(){return mode},get draft(){return draft()},sound,decode,encode};
 // Independent classic bundle: a blocked, corrupt or very slow GPU module cannot block opening a letter.
 const script=document.createElement('script');script.src=STUDIO;script.async=true;script.onload=upgrade;script.onerror=fallback;
 if(!window.WebGL2RenderingContext||navigator.connection?.saveData)fallback();else document.head.append(script);
+}

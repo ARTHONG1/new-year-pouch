@@ -1,10 +1,9 @@
+import {representative} from './emblem.js';
 import {edition,tidyRoom} from './plan.js';
 
 // Never serialize a card, freehand path or URL here. Send one emblem and ordered blessings.
 export function departure({silk,marks,wishes}) {
- const primary=wishes?.[0];
- const weight=m=>m[4] + (m[0]===primary?3:0) - Math.abs(m[1]-128)/16;
- const [mark,,,tint]=marks.reduce((best,m)=>!best||weight(m)>weight(best)?m:best,null)||[0,0,0,0];
+ const [mark,,,tint]=representative({marks,wishes})||[0,0,0,0];
  const signs=(wishes?.length?wishes:[5]).map(id=>({2:'h',5:'p',10:'s'})[id]).join('');
  return `#v1.${silk}${mark.toString(36)}${tint}${signs}z`;
 }

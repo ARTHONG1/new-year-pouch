@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "python3 tools/serve.py",
     "build": "node tools/build.mjs",
-    "check": "node tools/check.mjs"
+    "kit": "node tools/kit.mjs",
+    "check": "node --test tools/emblem.test.mjs tools/drafts.test.mjs && node tools/check.mjs"
   },
   "devDependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

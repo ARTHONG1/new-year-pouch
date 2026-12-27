@@ -8,7 +8,7 @@ const singer = (await build({ entryPoints: ['src/singer.js'], bundle: true, mini
 const model = await build({entryPoints:['src/stage.js'],globalName:'PouchStudio',format:'iife',target:'es2019',bundle:true,minify:true,metafile:true,legalComments:'none',write:false});
 const stageFile = 'studio-'+model.outputFiles[0].hash.replace(/[^a-z0-9]/gi,'')+'.js';
 writeFileSync(stageFile,model.outputFiles[0].contents);
-const { outputFiles, metafile } = await build({ define: { STUDIO: JSON.stringify(stageFile), SINGER: JSON.stringify(singer) }, entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: 'es2019', banner: { js: OLD }, write: false, metafile: true, legalComments: 'none' });
+const { outputFiles, metafile } = await build({ define: { STUDIO: JSON.stringify(stageFile), SINGER: JSON.stringify(singer) }, entryPoints: ['src/standalone.js'], bundle: true, minify: true, format: 'iife', target: 'es2019', banner: { js: OLD }, write: false, metafile: true, legalComments: 'none' });
 // Retain the original published fonts/ files for previously cached HTML.
 const html = rd('src/index.html', 'utf8').replaceAll('inset:0', 'top:0;right:0;bottom:0;left:0').replaceAll('{{URL}}', SITE).replace('/*FONTS*/', `@font-face{font-family:'Gowun Batang';font-weight:400 700;src:url(greeting.woff2) format('woff2');font-display:swap}`).replace('<!--SCRIPT-->', () => `<script>${outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`); writeFileSync('index.html', html); writeFileSync('.nojekyll', '');
 const used = [...new Set([...Object.keys({...metafile.inputs,...model.metafile.inputs}).map(f => f.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)/)?.[1]).filter(Boolean), '@fontsource/gowun-batang', '@fontsource/cormorant-garamond'])].sort();
