@@ -26,13 +26,12 @@ async function targets(p,selectors){
 }
 const browser=await launch();let url;
 try{
- const p=observe(await browser.newPage({...PHONE,reducedMotion:'reduce'}));await p.goto(URL0);await p.waitForSelector('#home.on');
+ const p=observe(await browser.newPage({...PHONE,reducedMotion:'reduce'}));await p.goto(URL0);await p.waitForSelector('#dress.on');
  assert(await hasStage(p));
  const tap=s=>p.tap(s),pick=id=>tap(`[data-wish="${id}"]`),draft=()=>readDraft(p);
  const sizes=[[320,568],[568,320],[844,390],[1440,810],[390,844]];
- for(const [width,height] of sizes){await p.setViewportSize({width,height});await targets(p,'#start,#demo')}
- const before=await draft();await tap('#demo');assert.equal(await p.textContent('#hello'),'선생님이 보낸 복주머니');await tap('#hit');await p.waitForSelector('#read.shown');await tap('#mine');assert.deepEqual(await draft(),before);
- await tap('#start');await tap('#tree button:first-child');await tap('#next');
+ for(const [width,height] of sizes){await p.setViewportSize({width,height});await targets(p,'#tabs button,#next')}
+ await tap('#tree button:first-child');await tap('#next');
  for(const [width,height] of sizes){await p.setViewportSize({width,height});await targets(p,'#choices button,#write .main')}
  await pick(5);assert(!('wishes' in (await draft()).room));await pick(10);await pick(2);await pick(5);await pick(10);await pick(10);
  for(const [key,value] of Object.entries(note))await p.fill('#'+key,value);
@@ -70,6 +69,6 @@ const flat=await launch(NOGL);try{
  const print=async()=>{await p.evaluate(()=>document.fonts.ready);const [file]=await Promise.all([p.waitForEvent('download'),p.tap('#keep')]);return readFileSync(await file.path())};
  const first=await print();await p.goto(URL0+'#'+encode({...message([2,5,10]),to:'벗',from:'친구',text:'다른 글'}));await p.waitForSelector('#read.shown');assert((await p.textContent('#spoken')).includes('다른 글'));
  assert(first.equals(await print()),'같은 복이면 이름과 본문에 관계없이 같은 그림');
- await p.tap('#mine');await p.tap('[data-wish="2"]');assert.deepEqual((await design(p)).wishes,[5,2]);
+ await p.tap('#mine');await p.waitForSelector('#dress.on #simple');await p.tap('#next');await p.tap('[data-wish="2"]');assert.deepEqual((await design(p)).wishes,[5,2]);
 }finally{await flat.close()}
 assert.deepEqual(errors,[]);console.log('기본 개봉·3D 미지원·오류·외부 요청 검사 통과');

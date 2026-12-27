@@ -26,7 +26,7 @@ async function page(extra={}){
 }
 try{
  const p=await page();const tap=s=>device.hasTouch?p.tap(s):p.click(s);const state=()=>draft(p);
- await p.goto(URL0);await tap('#start');await tap('#tree button:first-child');const original=await state();await tap('[data-for=sets]');
+ await p.goto(URL0);await p.waitForSelector('#dress.on');await tap('#tree button:first-child');const original=await state();await tap('[data-for=sets]');
  for(const [i,{id}] of editions.entries()){
    await tap(`#sets button:nth-child(${i+1})`);assert.deepEqual((await state()).room,edition(id));
    await p.screenshot({path:`.shots/${engine}-set-${id}.jpg`});
@@ -42,11 +42,11 @@ try{
  await tap('#restore');assert.deepEqual(await state(),original);await tap('#sets button:nth-child(2)');await tap('#next');await p.fill('#text',family.repeat(200));await tap('#write .main');
  const link=await p.inputValue('#link');assert.equal(decode(link.split('#')[1]).text,family.repeat(200));
  await tap('#edit');await p.fill('#text','공유하지 않을 개인 초안');await p.goto(URL0+'#'+encode(note));await tap('#hit');await p.waitForSelector('#read.shown');
- assert((await p.textContent('#spoken')).includes(note.text));await tap('#reply');
- assert.deepEqual(await state(),{to:note.from,from:'',text:'',room:edition(2)});await p.fill('#text','답장이에요.\n'.repeat(12)+'  감사합니다.');
+ assert((await p.textContent('#spoken')).includes(note.text));await tap('#reply');await p.waitForSelector('#dress.on');
+ assert.deepEqual(await state(),{to:note.from,from:'',text:'',room:edition(2)});await tap('#next');await p.fill('#text','답장이에요.\n'.repeat(12)+'  감사합니다.');
  const reply=await state();await tap('#write .main');assert.deepEqual(decode((await p.inputValue('#link')).split('#')[1]),reply);
  await p.reload();await p.waitForSelector('#done.on');assert.deepEqual(await state(),reply);
- await p.goBack();await p.waitForSelector('#write.on');await p.goBack();await p.waitForSelector('#sealed.on');await tap('#hit');await p.waitForSelector('#read.shown');
+ await p.goBack();await p.waitForSelector('#write.on');await p.goBack();await p.waitForSelector('#dress.on');await p.goBack();await p.waitForSelector('#sealed.on');await tap('#hit');await p.waitForSelector('#read.shown');
  await tap('#mine');await p.waitForSelector('#dress.on');assert.equal((await state()).text,'');await p.goBack();await p.waitForSelector('#sealed.on');await p.goBack();await p.waitForSelector('#write.on');
  assert.equal((await state()).text,'공유하지 않을 개인 초안');await p.close();console.log('추천 3종·되돌리기·6개 화면·200자·답장/원래 초안 통과');
  const q=await page({reducedMotion:'no-preference'});await q.goto(URL0+'#'+encode(note));await q.click('#hit');await q.waitForSelector('#dawn:visible');await q.waitForSelector('#read.shown');
@@ -62,9 +62,9 @@ try{
  if(engine==='chrome'){
    await q.click('#again');await q.click('#hit');await q.waitForSelector('#dawn:visible');
    await q.locator('#stage.on canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
-   await q.waitForSelector('#app.flat #read.shown');assert((await q.textContent('#spoken')).includes(note.text));await q.click('#reply');await q.waitForSelector('#write.on');assert.equal(await q.inputValue('#to'),note.from);
+   await q.waitForSelector('#app.flat #read.shown');assert((await q.textContent('#spoken')).includes(note.text));await q.click('#reply');await q.waitForSelector('#dress.on #simple');await q.click('#next');await q.waitForSelector('#write.on');assert.equal(await q.inputValue('#to'),note.from);
    const flat=await page();await flat.addInitScript(()=>{Object.defineProperty(window,'sessionStorage',{get(){throw Error('disabled')}});Object.defineProperty(Intl,'Segmenter',{value:undefined});const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:get.call(this,k,...a)}});
-   await flat.goto(link);await flat.waitForSelector('#read.shown');assert.equal(await flat.textContent('#spoken'),family.repeat(200));await flat.click('#mine');await flat.fill('#text','새 편지');await flat.click('#write .main');await flat.waitForSelector('#done.on');await flat.close();console.log('그래픽 중단·저장소 차단·구형 분절기·3D 미지원 통과');
+   await flat.goto(link);await flat.waitForSelector('#read.shown');assert.equal(await flat.textContent('#spoken'),family.repeat(200));await flat.click('#mine');await flat.waitForSelector('#dress.on #simple');await flat.click('#next');await flat.fill('#text','새 편지');await flat.click('#write .main');await flat.waitForSelector('#done.on');await flat.close();console.log('그래픽 중단·저장소 차단·구형 분절기·3D 미지원 통과');
  }
  await q.close();assert.deepEqual(errors,[]);console.log(engine,'PASS');
 }finally{if(errors.length)console.log(errors.slice(0,5));await b.close()}

@@ -14,7 +14,6 @@ export async function design(p) {
     if (local) return window.card.draft.room;
     if (window.card !== undefined) throw Error('Unexpected public diagnostics');
     const slot = history.state?.slot;
-    if (!slot && document.querySelector('#home.on')) return null;
     if (!/^:n-[a-z0-9-]{1,42}$/.test(slot)) throw Error('Missing test draft slot');
     const item = JSON.parse(sessionStorage.getItem('pkit:1:p' + slot));
     if (item?.kind !== 'p' || !item.room) throw Error('Missing saved test design');

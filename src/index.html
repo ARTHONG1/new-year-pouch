@@ -23,7 +23,7 @@
 button,input,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0}button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .layer{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.layer.on{opacity:1;visibility:visible;transition:opacity .6s}.layer.on button,.layer.on input,.layer.on textarea,.layer.on .sheet{pointer-events:auto}
 .main{height:56px;padding:0 30px;background:var(--paper);color:var(--ink);font-size:18px;font-weight:700;border-radius:3px;box-shadow:0 8px 30px #0009;transition:transform .15s}.main:active{transform:scale(.98)}.line{height:52px;padding:0 18px;border:1px solid #f6efe266;border-radius:3px;font-size:16px;background:#0b060499}
-#home .foot{position:absolute;left:0;right:0;bottom:0;padding:90px 24px max(34px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(#0b060400,#0b0604e6 62%);transform:translateY(12px);opacity:0;transition:.9s}#home.landed .foot{opacity:1;transform:none}#home h1{font-size:27px;font-weight:700;line-height:1.4;letter-spacing:-.01em}#home p{margin:8px 0 22px;font-size:16px;color:#e8dac4}
+
 .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);padding:16px 20px max(18px,env(safe-area-inset-bottom));box-shadow:0 -14px 50px #000a;color-scheme:light}.names{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:14px;color:#6b594b}.sheet input,.sheet textarea{width:100%;font-size:17px;color:var(--ink);border-bottom:1px solid #b9a68f;padding:6px 2px;outline:0;caret-color:#a3121b}.sheet input:focus,.sheet textarea:focus{border-color:var(--green);box-shadow:0 1px 0 var(--green)}.sheet textarea{display:block;height:88px;line-height:1.55;resize:none}#write .mid{margin:12px 0 14px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}#count{font-size:14px;color:#6b594b}#warn{color:#a3121b;font-size:14px}.sheet .main{background:var(--green);color:#fff;box-shadow:none}
 #dress .sheet{padding-top:6px}#tabs{display:flex;gap:4px;border-bottom:1px solid #d9cab4;margin:0 -4px 12px}#tabs button{flex:1;height:44px;font-size:16px;color:#6b594b;border-bottom:2px solid transparent;margin-bottom:-1px}#tabs button[aria-pressed=true]{color:var(--green);font-weight:700;border-color:var(--green)}
 .shelf{display:none;gap:10px;overflow-x:auto;margin:0 -20px 12px;padding:2px 20px;scrollbar-width:none;touch-action:pan-x}.shelf::-webkit-scrollbar{display:none}.shelf.on{display:flex}.shelf button{flex:none;width:84px;height:104px;font-size:14px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap}.shelf canvas{width:78px;height:78px;border-radius:4px;display:block}.shelf i{width:58px;height:58px;margin:10px;border-radius:50%;box-shadow:inset -6px -8px 14px #0004,inset 5px 6px 10px #fff7}.shelf canvas{pointer-events:none}.shelf button[aria-pressed=true] canvas{outline:3px solid var(--green);outline-offset:-3px}.shelf button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.shelf button[aria-pressed=true]{font-weight:700;color:var(--green)}.shelf button[aria-pressed=true] i{outline:2px solid var(--green);outline-offset:4px}.shelf button:disabled{opacity:.4;cursor:default}#left{font-size:14px;color:#6b594b;line-height:1.4}#dress .main{flex:none}
@@ -32,37 +32,29 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 #done .sheet{text-align:center;padding-top:24px}#done h2{font-size:22px}#done p{margin:6px 0 16px;color:#6b594b;font-size:15px;min-height:1.5em}#done .row{justify-content:stretch;flex-wrap:wrap;gap:0 10px}#done .row>*{flex:1}#done #preview{flex:1 0 100%}#done .line{padding:0 8px;white-space:nowrap;background:none;border-color:#8b7966;color:var(--ink);margin-top:10px}#done .main{width:100%}
 #hit{position:absolute;inset:0;width:100%;height:100%;outline-offset:-8px}#sealed .tip{position:absolute;left:0;right:0;bottom:max(6.5vh,34px);text-align:center;font-size:20px;text-shadow:0 2px 14px #000,0 0 4px #000}#sealed .tip b{display:block;font-size:23px;margin-bottom:4px}
 #after{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;opacity:0;visibility:hidden;transition:.7s}#after.on{opacity:1;visibility:visible}#mute{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));height:44px;min-width:44px;padding:0 10px;font-size:15px;background:#0b060499;border-radius:22px;z-index:3;display:flex;align-items:center;justify-content:center;gap:7px}#mute svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#mute span{padding-right:5px}.singing #mute span,.singing #mute .no,[data-at=dress] #mute span,[data-at=write] #mute span,[data-at=done] #mute span{display:none}#app:not([data-at]) #mute,.full[data-at=write] #mute,.full[data-at=done] #mute{display:none}
-#plain{align-items:center;justify-content:center;padding:24px;display:none}#plain.on{display:flex}#plain article{background:var(--paper);color:var(--ink);padding:36px 30px;max-width:440px;width:100%;max-height:100%;overflow:auto;white-space:pre-wrap;line-height:1.85;font-size:18px;pointer-events:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (min-aspect-ratio:1/1){#home .foot{text-align:left;top:0;right:auto;width:min(40vw,520px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 0 0 max(5vw,28px);background:linear-gradient(90deg,#0b0604d9,#0b060400)}#home h1{font-size:clamp(27px,3.1vw,46px)}#home p{font-size:clamp(16px,1.35vw,20px)}.sheet{top:0;left:auto;width:min(40vw,440px);padding:min(5vh,48px) 32px;display:flex;flex-direction:column;justify-content:center}#write .mid{margin:min(4vh,28px) 0}.sheet textarea{height:min(30vh,230px)}#dress .sheet{justify-content:flex-start;padding-top:min(4vh,30px)}#tip,#look{right:min(40vw,440px)}[data-at=dress] #mute,[data-at=write] #mute,[data-at=done] #mute{right:calc(min(40vw,440px) + 12px)}.shelf{flex-wrap:wrap;align-content:flex-start;overflow:auto;margin-bottom:auto;gap:10px;touch-action:pan-y}.shelf button{width:78px;height:100px}.shelf canvas{width:74px;height:74px}#dress .row{padding-top:14px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-aspect-ratio:1/1){.sheet{top:0;left:auto;width:min(40vw,440px);padding:min(5vh,48px) 32px;display:flex;flex-direction:column;justify-content:center}#write .mid{margin:min(4vh,28px) 0}.sheet textarea{height:min(30vh,230px)}#dress .sheet{justify-content:flex-start;padding-top:min(4vh,30px)}#tip,#look{right:min(40vw,440px)}[data-at=dress] #mute,[data-at=write] #mute,[data-at=done] #mute{right:calc(min(40vw,440px) + 12px)}.shelf{flex-wrap:wrap;align-content:flex-start;overflow:auto;margin-bottom:auto;gap:10px;touch-action:pan-y}.shelf button{width:78px;height:100px}.shelf canvas{width:74px;height:74px}#dress .row{padding-top:14px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 #wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:19px;pointer-events:none;transition:opacity .6s,visibility 0s .6s}#wait.off{opacity:0;visibility:hidden}#wait i{width:12px;height:12px;border-radius:50%;background:#ffb35c;box-shadow:0 0 26px 12px #ff8a2a88;margin-bottom:22px;animation:ember 1.5s ease-in-out infinite alternate}#wait small{font-size:15px;color:#cbb89d;opacity:0;animation:late .8s 5s forwards}@keyframes ember{from{opacity:.45;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}@keyframes late{to{opacity:1}}
 .sheet{max-height:100%;overflow:auto}#write .row{position:sticky;bottom:0;background:var(--paper)}#link{margin:0 0 12px;font-size:16px}[hidden]{display:none!important}
 .short .sheet{padding-top:8px;padding-bottom:8px;justify-content:flex-start}.short .sheet textarea{height:52px}.short #write .mid{margin:6px 0}.short .sheet .main{height:44px}.short .names label,.short .mid{font-size:13px}
-.flat{background:radial-gradient(70% 34% at 50% 58%,#c8641e66,#0000),radial-gradient(120% 70% at 50% 100%,#3a1a0c,#0000),linear-gradient(#0a1424,#120a08)}#plain{flex-direction:column;gap:18px;padding-top:68px}#plain article{flex:0 1 auto;min-height:0}
+.flat{background:radial-gradient(70% 34% at 50% 58%,#c8641e66,#0000),radial-gradient(120% 70% at 50% 100%,#3a1a0c,#0000),linear-gradient(#0a1424,#120a08)}
 
 #stage canvas{position:absolute;inset:0;touch-action:none}#stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 42%,transparent 38%,#1906174a 96%),linear-gradient(0deg,#13071c8c,transparent 32%)}
-#home .foot{background:linear-gradient(transparent,#1b0c14e6 41%,#150910);padding:80px 12px max(26px,env(safe-area-inset-bottom))}#home h1{font-size:clamp(27px,4.4vw,64px);line-height:1.26;letter-spacing:-.045em;text-shadow:0 3px 24px #1b0e15}#home .main{color:#601927;border:1px solid #ffe4ae;box-shadow:0 0 0 3px #5f3a30,0 0 0 4px #eac99470,0 6px 16px #120b0e80}#home .main:after{content:' →';padding-left:14px}
-#home p{line-height:1.7;margin:14px 0 23px;color:#fff3d9}#home .label{display:inline-block;color:#ffe5ad;letter-spacing:.22em;font-weight:700;margin:0 0 10px 8px}.seal{display:inline-block;border:1px solid #fdd292;box-shadow:inset 0 0 0 2px #8c2330;background:#982332;color:#ffeac0;padding:2px 5px;font:bold 17px serif;transform:rotate(-5deg)}
-#home h1 br{display:none}#home h1 br:after{content:' '}#home h1{word-spacing:.04em}#home #start{min-width:238px}
+
 #silk{display:flex;gap:6px;margin:-3px 0 9px;justify-content:space-between}#silk button{width:32px;height:32px;flex-shrink:1;border-radius:50%;box-shadow:inset 3px 3px 6px #ffffff73,inset -2px -2px 5px #0004}#silk button[aria-pressed=true]{outline:2px solid #69252e;outline-offset:2px}.shelf{scrollbar-width:thin;scrollbar-color:#bd9e78 transparent}.shelf button:active{scale:.96}.shelf canvas{border-radius:10px}.sheet{background:linear-gradient(105deg,#fffaf0,#eee2ce)}#tool{backdrop-filter:blur(10px)}#tip{color:white;pointer-events:none}#tool.on{pointer-events:auto}#tool.away{pointer-events:none}#tool button{touch-action:manipulation}#look{pointer-events:none}#look button{pointer-events:auto}#left{font-size:13px}#read{display:flex;align-items:center;justify-content:center;padding:48px 17px 100px;isolation:isolate}
 #read:before{content:'';position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,#ffdc8d70,transparent 49%),#170a18a6;transition:opacity .7s}#read.glow:before{opacity:1}#note{position:relative;pointer-events:none;max-height:100%;overflow:auto;width:min(100%,490px);padding:clamp(22px,4vw,46px) clamp(18px,5vw,44px);background:radial-gradient(#c8a57135 .65px,transparent .85px) 0 0/4px 4px,linear-gradient(99deg,#edd9b5,#fff8e6 45%,#f5e7c9);color:#361f18;box-shadow:inset 0 0 0 8px #f1e1c2,inset 0 0 0 9px #b38148,0 24px 54px #14070baa;opacity:0;transform:translateY(22vh) scale(.1,.02);transition:transform 1s cubic-bezier(.19,.77,.32,1),opacity .25s}
 #read.unfold #note{opacity:1;transform:none;pointer-events:auto}#spoken{white-space:pre-wrap;text-align:center;font-size:clamp(17px,2.1vw,22px);line-height:1.78;overflow-wrap:anywhere;word-break:normal;visibility:hidden}#spoken b{display:block;font-size:.91em;color:#8f2533;margin:0 0 12px}#spoken em{display:block;text-align:right;font-size:.87em;font-style:normal;margin:18px 0 0}#spoken:before{display:block;content:'福';font:26px serif;color:#ae3729;margin:0 auto 16px}#read.shown #spoken{visibility:visible}#after button{padding:0 17px}#sealed .tip{pointer-events:none;width:100%;padding:72px 16px max(30px,6vh);bottom:0;background:linear-gradient(transparent,#13080ed6);overflow-wrap:anywhere}#hit{cursor:grab}#hit:active{cursor:grabbing}#warn:empty{display:none}#write .row{gap:4px}#warn{font-size:12px}#write .main{padding:0 16px}#done p{overflow-wrap:anywhere}
-@media (min-aspect-ratio:1/1){#home .foot{padding:0 0 0 6%;width:47%;background:linear-gradient(90deg,#130811f2,#160c19a8 62%,transparent)}#home h1 br{display:block}#home .label{margin:16px 0}#home p{font-size:clamp(14px,1.44vw,21px);margin:20px 0 35px}#home .seal{font-size:25px}#home h1{font-size:clamp(30px,4.35vw,72px)}#dress .shelf{margin-left:-10px;margin-right:-10px;padding:6px 10px}#dress .sheet{padding-left:20px;padding-right:20px}#dress .row{padding-top:8px}#dress .shelf.on{min-height:106px}}
-@media(max-height:640px){#home p{margin:8px 0 13px;font-size:14px}#home .label{margin:6px}#home .main,.sheet .main{height:45px}#home .foot{padding-bottom:18px}#after{bottom:10px}#read{padding:45px 14px 76px}#home h1{font-size:26px}#tool{width:128px}#tool #hues button{height:32px}#tool button{height:34px}#name{font-size:14px;padding:5px}#dress .shelf button{width:66px;height:85px}#dress .shelf canvas{width:60px;height:60px}#dress .shelf{margin-bottom:5px}}
-@media(max-width:370px){.sheet{padding-left:12px;padding-right:12px}#silk button{height:26px;width:26px}#dress .main{padding:0 12px}.shelf{margin-left:-12px;margin-right:-12px}#home h1{font-size:24px}}
-@media(max-height:450px) and (orientation:landscape){.sheet{width:48vw;padding:8px 14px;justify-content:flex-start}#write .mid{margin:6px 0}.sheet textarea{height:22vh}#look,#tip{right:48vw}#app:not([data-at=home]):not([data-at=sealed]):not([data-at=read]) #mute{right:49vw}#dress .sheet{padding:6px 12px}#tabs button{font-size:14px}#home .seal{display:none}#tip{font-size:13px}#dress .row{gap:4px}#dress .main{padding:0 10px}#silk button{height:25px;width:25px}}
+@media (min-aspect-ratio:1/1){#dress .shelf{margin-left:-10px;margin-right:-10px;padding:6px 10px}#dress .sheet{padding-left:20px;padding-right:20px}#dress .row{padding-top:8px}#dress .shelf.on{min-height:106px}}
+@media(max-height:640px){.sheet .main{height:45px}#after{bottom:10px}#read{padding:45px 14px 76px}#tool{width:128px}#tool #hues button{height:32px}#tool button{height:34px}#name{font-size:14px;padding:5px}#dress .shelf button{width:66px;height:85px}#dress .shelf canvas{width:60px;height:60px}#dress .shelf{margin-bottom:5px}}
+@media(max-width:370px){.sheet{padding-left:12px;padding-right:12px}#silk button{height:26px;width:26px}#dress .main{padding:0 12px}.shelf{margin-left:-12px;margin-right:-12px}}
+@media(max-height:450px) and (orientation:landscape){.sheet{width:48vw;padding:8px 14px;justify-content:flex-start}#write .mid{margin:6px 0}.sheet textarea{height:22vh}#look,#tip{right:48vw}#app:not([data-at=sealed]):not([data-at=read]) #mute{right:49vw}#dress .sheet{padding:6px 12px}#tabs button{font-size:14px}#tip{font-size:13px}#dress .row{gap:4px}#dress .main{padding:0 10px}#silk button{height:25px;width:25px}}
 /* A warm paper invitation. Keep copy and controls clear of the focus plane. */
 #stage:after{background:linear-gradient(0deg,#0d0506a8,transparent 25%),radial-gradient(ellipse at 50% 49%,transparent 50%,#14080732)}
-#home .foot{background:linear-gradient(transparent,#130a08e6 31%,#100909);padding:64px 18px max(30px,env(safe-area-inset-bottom))}
-#home .signature{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
-#home .seal{font:700 19px/1.27 'Gowun Batang',serif;color:#ffe6b4;border-radius:4px;border-color:#eba86b;background:#8b191c;transform:rotate(-4deg);box-shadow:0 0 0 2px #95191a;padding:2px 5px}
-#home .label{font-size:14px;font-weight:400;letter-spacing:.28em;color:#f4d7a6;margin:0}
-#home h1{font-weight:400;letter-spacing:-.055em;line-height:1.3;color:#fff7e4;font-size:clamp(25px,7.1vw,43px)}
-#home h1 strong{color:#f2bc72;font-weight:700}
-#home p{font-size:clamp(14px,3.7vw,18px);margin:13px 0 24px;line-height:1.75;color:#e2d2bd}
-#home .main,.sheet .main,#after .main{border-radius:5px;box-shadow:inset 0 1px #fff3ca85,0 4px 24px #210c0c38;transition:filter .25s,transform .25s}
-#home .main{border:0;background:linear-gradient(108deg,#f0d098,#ffebbe 45%,#e7bd7b);font-size:17px;color:#381608;letter-spacing:-.02em}
-#home .main:hover,.sheet .main:hover{filter:brightness(1.08);transform:translateY(-2px)}
+
+.sheet .main,#after .main{border-radius:5px;box-shadow:inset 0 1px #fff3ca85,0 4px 24px #210c0c38;transition:filter .25s,transform .25s}
+
+.sheet .main:hover{filter:brightness(1.08);transform:translateY(-2px)}
 #mute{border:1px solid #ebc89155;background:#180d0b70;backdrop-filter:blur(12px)}
 #dress .sheet,#write .sheet,#done .sheet{background:radial-gradient(#bea57529 .6px,transparent .85px) 0 0/4px 4px,linear-gradient(110deg,#fff9ed,#f6ebd8);border-top:1px solid #f8d899ad}
 #dress .shelf canvas{border-radius:5px;box-shadow:0 2px 6px #53300f18}
@@ -71,14 +63,13 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 #sealed .tip b{font-weight:400;letter-spacing:-.035em;color:#fff7e5;font-size:clamp(22px,3vw,32px)}
 #note{outline:none;transform-origin:center bottom;border-radius:2px;box-shadow:inset 0 0 0 9px #efe0bf,inset 0 0 0 10px #a67b49,inset 0 0 0 13px #f4e5c4,inset 0 0 0 14px #a67b4966,0 27px 80px #100302c9}
 #spoken:before{width:39px;padding:3px 0;color:#ac3f29;border:2px solid #ac3f29;border-radius:4px;transform:rotate(-5deg)}
-@media(min-aspect-ratio:1/1){#home .foot{width:56%;padding:0 0 0 7.2vw;background:linear-gradient(90deg,#0f0808fb 0%,#190909e0 44%,#19090963 77%,transparent)}#home .signature{margin-bottom:24px}#home .label{font-size:16px}#home h1{font-size:clamp(34px,4.75vw,88px);line-height:1.24}#home p{margin:23px 0 37px;font-size:clamp(15px,1.29vw,22px)}#home .main{min-height:58px}}
-@media(max-height:640px){#home .foot{padding-bottom:16px}#home .signature{margin-bottom:8px}#home p{margin:8px 0 15px;font-size:14px}#home .main{min-height:44px}#home h1{font-size:clamp(22px,5.6vh,34px)}#sealed .tip{padding-bottom:15px;font-size:15px}}
-@media(max-width:350px){#home h1{font-size:22px}#home p{font-size:13px}}
+
+@media(max-height:640px){#sealed .tip{padding-bottom:15px;font-size:15px}}
 
 /* 정미년 · 접힌 세 면과 인주 */
 .ram svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:4.2;stroke-linejoin:round;stroke-linecap:round}
-#home .signature .seal{width:42px;height:42px;padding:0;background:linear-gradient(128deg,#b42e23,#710d0b);display:block}
-#home .label,.year,#note small{letter-spacing:.14em}
+
+.year,#note small{letter-spacing:.14em}
 #sealed .year{display:block;color:#fad090;font-size:15px;margin-bottom:5px}
 #sealed .tip{padding:58px 16px max(env(safe-area-inset-bottom),4vh);background:linear-gradient(transparent,#1b0a08ba 34%,#100708ed)}
 .opener{display:inline-block;padding:11px 48px;margin-top:8px;color:#401b0d;background:linear-gradient(103deg,#e6b76f,#ffe7b0,#efc584);box-shadow:inset 0 0 0 3px #f8da9a,inset 0 0 0 4px #b88a55,0 4px 16px #16030350;border-radius:6px;font-weight:bold;text-shadow:none}
@@ -113,7 +104,7 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 #further{border-radius:22px;font-size:14px;box-shadow:0 3px 12px #4023002e}
 #after{bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));align-items:center}
 #after button{height:52px;min-width:112px}
-@media(max-height:640px){#home .signature .seal{width:32px;height:32px}.imprint{width:40px}#sealed .tip{padding-top:28px}#sealed .tip b{font-size:19px}#sealed .year{font-size:13px}#around{font-size:13px}.opener{padding:8px 36px}#after button{height:46px}#note header{padding-top:21px}}
+@media(max-height:640px){.imprint{width:40px}#sealed .tip{padding-top:28px}#sealed .tip b{font-size:19px}#sealed .year{font-size:13px}#around{font-size:13px}.opener{padding:8px 36px}#after button{height:46px}#note header{padding-top:21px}}
 @media(max-height:480px){#note .imprint{display:inline-block;vertical-align:middle;margin:0 10px 0 0;width:33px}#note small{display:inline-block}#note h2{font-size:20px}#note header:after{margin:7px auto}#read{padding-top:max(15px,env(safe-area-inset-top));padding-bottom:max(72px,calc(env(safe-area-inset-bottom) + 60px));padding-inline:max(66px,env(safe-area-inset-left),env(safe-area-inset-right))}#after{bottom:max(8px,env(safe-area-inset-bottom))}#app[data-at=read] #mute span{display:none}#sealed .tip{padding:20px 10px max(8px,env(safe-area-inset-bottom))}#sealed .tip b{font-size:17px}#around{display:none}.opener{margin-top:1px}}
 
 /* The editor lives below the object rather than covering its left half. */
@@ -155,14 +146,12 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
  #write .sheet{padding-bottom:max(12px,env(safe-area-inset-bottom))}#write textarea{height:clamp(100px,19vh,190px)}
  #write .main,#done .main{height:50px}#write .names{gap:9px}#done h2{font-size:20px}
 }
-@media(max-height:655px) and (orientation:portrait){#dress .shelf button{width:59px;height:74px;font-size:13px}#dress .shelf canvas{width:49px;height:49px}#dress #tool{margin-bottom:1px}#dress #tabs{margin-bottom:2px}#dress #next{height:44px}#home .signature{margin-bottom:5px}}
+@media(max-height:655px) and (orientation:portrait){#dress .shelf button{width:59px;height:74px;font-size:13px}#dress .shelf canvas{width:49px;height:49px}#dress #tool{margin-bottom:1px}#dress #tabs{margin-bottom:2px}#dress #next{height:44px}}
 @media(min-aspect-ratio:1/1){#dress .sheet,#done .sheet,#write .sheet{width:clamp(315px,40vw,440px);padding:18px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 14px}#dress .shelf.on{min-height:54px;flex:1;overflow-y:auto}#dress .shelf button{width:68px;height:86px;gap:4px}#dress .shelf canvas{width:61px;height:61px}#dress #look,#dress #tip{right:var(--panel)}#app:is([data-at=dress],[data-at=write],[data-at=done]) #mute{right:calc(var(--panel) + 10px)}}
-@media(min-aspect-ratio:1/1) and (max-height:550px){#dress .sheet,#write .sheet,#done .sheet{width:min(56vw,max(310px,48vw));padding:3px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 10px;justify-content:flex-start}#dress .row{padding-top:2px}#dress #tool{margin-bottom:0}#dress #tabs{margin-bottom:2px}#dress .shelf.on{margin-bottom:0}#dress #tip{display:none}#write .main,#done .line,#done .main{height:44px}#done h2{font-size:17px}#done p{margin:2px 0 4px;font-size:14px}#home .signature{margin-bottom:5px}#home h1{font-size:clamp(22px,7.1vh,35px)}#home .label{font-size:12px}#home .signature .seal{width:30px;height:30px}#home #start{min-width:0;padding:0 14px;min-height:44px;font-size:15px}#home p{font-size:12px}}
+@media(min-aspect-ratio:1/1) and (max-height:550px){#dress .sheet,#write .sheet,#done .sheet{width:min(56vw,max(310px,48vw));padding:3px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 10px;justify-content:flex-start}#dress .row{padding-top:2px}#dress #tool{margin-bottom:0}#dress #tabs{margin-bottom:2px}#dress .shelf.on{margin-bottom:0}#dress #tip{display:none}#write .main,#done .line,#done .main{height:44px}#done h2{font-size:17px}#done p{margin:2px 0 4px;font-size:14px}}
 @media(min-aspect-ratio:1/1) and (max-width:620px){#dress #tool.on{grid-template-columns:46% 54%}#dress #tool button,#dress #tool #sizes button{min-width:36px;font-size:13px;width:36px}#dress #sizes output{font-size:11px}#dress #hues i{width:20px;height:20px}#dress #silk button:before{width:21px}#left{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#read #note,#read,#after{transition:none!important}}
-.entry{display:flex;gap:12px;justify-content:center;align-items:center}#demo{height:48px;font-size:15px;padding:0 12px;color:#ffdfac;text-decoration:underline;text-underline-offset:5px}
-@media(max-width:800px){#home #start{min-width:0;padding:0 16px;font-size:16px}.entry{gap:6px}#demo{padding:0 6px;font-size:14px}}
-@media(max-width:515px),(max-height:480px){#home #start{font-size:15px;padding:0 12px}#demo{font-size:13px}}
+
 #bless{flex:none;margin:0 0 14px;color:#772c20}#bless>div{display:flex;align-items:center;justify-content:space-between;font-size:14px}#bless span{font-size:12px;color:#785940}
 #choices{gap:6px;margin-top:7px}#choices button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;height:46px;background:#fffbef80;color:#62341f;border:1px solid #ab784866;border-radius:6px;white-space:nowrap;padding:0 2px;font-size:15px}
 #choices small{font-size:12px}#choices button[aria-pressed=true]{color:#fff2ca;background:#82291c;border-color:#752414;box-shadow:inset 0 0 0 2px #e5b37663}
@@ -196,32 +185,13 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;border
 @media(max-width:390px){#returnGift button{padding:0 10px;font-size:14px}}
 /* A silk sample above the actions, never behind the writing. */
 body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-h1,h2,.year,.label,#spoken,#hello,#quick,#presets button,#phrase{font-family:'Gowun Batang','AppleMyungjo','Batang',serif}
+h1,h2,.year,.label,#spoken,#hello,#phrase{font-family:'Gowun Batang','AppleMyungjo','Batang',serif}
 #app{background:radial-gradient(ellipse at 50% 32%,#663224,#1b0f15 55%,#0e0709)}
 #mini{position:absolute;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 15px #0c0204a6);transition:opacity .35s .15s}
 #app.ready #mini,#app[data-at=read] #mini{opacity:0}
-#app:not(.ready) #around,#app:not(.ready) #redo{visibility:hidden}
-#stage,#home .foot,.layer,.layer.on{transition-duration:.32s}
-#home .foot{max-height:100%;overflow:auto;pointer-events:auto;padding:38px 16px max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#170b0cd9 18%,#120a0c 93%);overscroll-behavior:contain}
-#home .signature{margin-bottom:8px;gap:9px}#home .label{font-size:13px;letter-spacing:.11em}#home .signature .seal{width:30px;height:30px}
-#home h1{font-size:clamp(21px,6.35vw,34px);line-height:1.28;letter-spacing:-.05em}#home p{font-size:14px;margin:6px 0 13px;color:#f3d9b6;line-height:1.5}
-#home .selection{width:min(100%,414px);margin:auto}
-#presets{display:flex;gap:7px;margin-bottom:12px}
-#presets button{display:flex;position:relative;align-items:center;justify-content:center;gap:5px;min-width:0;flex:1;padding:0 2px;height:clamp(49px,7vh,64px);font-size:17px;font-weight:700;background:#241719;border:1px solid #bd996665;border-radius:9px;color:#fff1d4}
-#presets canvas{width:32px;height:32px;filter:drop-shadow(0 2px 3px #090103);border-radius:50%}
-#presets button[aria-pressed=true]{background:linear-gradient(120deg,#683722,#472119);border-color:#f6cc80;box-shadow:inset 0 0 0 2px #512518,inset 0 0 0 3px #e8bd7677}
-#presets button[aria-pressed=true]:after{content:'✓';position:absolute;top:-7px;right:-3px;font:700 12px/17px system-ui;width:17px;border-radius:50%;background:#ffdd99;color:#46230f}
-#home #quick{width:100%;min-height:48px;border-radius:8px;font-size:18px}
-#home .entry{gap:0;justify-content:space-evenly}#home #start,#home #demo,#home #resume{font:500 15px system-ui;color:#ffe6bc;min-width:0;min-height:48px;padding:0 6px;text-decoration:none}
-#home #resume{display:block;width:100%;color:#fff;text-decoration:underline;text-underline-offset:4px;margin:-8px 0 8px}
-#home .entry button:hover,#home .entry button:focus-visible{text-decoration:underline;text-underline-offset:5px}
-@media(min-aspect-ratio:1/1){
- #home .foot{width:50%;padding:16px 4vw 16px max(6.5vw,env(safe-area-inset-left));background:linear-gradient(90deg,#11080afb,#190909bb 64%,transparent);justify-content:safe center}
- #home .selection{margin:0}#home .signature .seal{width:42px;height:42px}#home .signature{margin-bottom:22px}#home .label{font-size:15px}
- #home h1{font-size:clamp(28px,4.3vw,80px)}#home p{font-size:17px;margin:15px 0 26px}#presets{margin-bottom:18px}
-}
-@media(max-height:640px){#home .foot{padding-bottom:env(safe-area-inset-bottom)}#home p{margin:4px 0 10px;font-size:13px}#home .signature{margin-bottom:5px}#home #start,#home #demo,#home #resume{font-size:14px;min-height:44px}#presets{margin-bottom:9px}#presets button{font-size:15px}#presets canvas{width:27px;height:27px}}
-@media(min-aspect-ratio:1/1) and (max-height:480px){#home .foot{padding:6px 1.6vw 0 max(3vw,env(safe-area-inset-left));width:54%}#home h1 br{display:none}#home h1{font-size:clamp(19px,3.3vw,29px)}#home .signature .seal{width:26px;height:26px}#home .label{font-size:12px}#home #resume{margin:-7px 0 4px}}
+#app:not(.ready) #around{visibility:hidden}
+#stage,.layer,.layer.on{transition-duration:.32s}
+
 #suggestions{position:absolute;inset:0;z-index:10;display:grid;place-items:safe center;background:#180906bb;padding:12px;overflow:auto;overscroll-behavior:contain}
 #suggestions>div{width:min(100%,392px);background:linear-gradient(115deg,#fff9ed,#f4e5ca);padding:20px 16px 14px;color:#401e14;border-radius:14px;box-shadow:0 18px 40px #130b0a80}
 #suggestions h2{font-size:21px;text-align:center}#suggestions .tones,#relations{display:flex;gap:5px;margin-top:10px}
@@ -239,19 +209,34 @@ h1,h2,.year,.label,#spoken,#hello,#quick,#presets button,#phrase{font-family:'Go
 #drafts{width:100%;font:16px system-ui;background:#fff4db;color:#412a20;border:1px solid #c09252;border-radius:12px;margin-bottom:10px;min-height:48px;padding:4px 10px}#returnGift button{min-height:48px}#returnGift #village{background:#fff8df88;box-shadow:inset 0 0 0 1px #826b49;color:#553021;min-height:48px}#village:after{color:#8a5c27}
 #read #mine{min-width:0;padding:0 12px}#read #again{min-width:0;padding:0 12px}#read.shown #note{opacity:1}
 #read #after button{max-width:36vw;white-space:nowrap}#after .line{background:#190d0dc9}#note:focus-visible{outline:2px solid #eec077}
-@media(max-width:370px){#read #after #mine,#read #after #again{padding:0 7px}#home #demo,#home #start{font-size:14px}}
+@media(max-width:370px){#read #after #mine,#read #after #again{padding:0 7px}}
 @media(max-height:480px){#done .sheet{justify-content:flex-start}#read #note header{padding-top:14px}#note .imprint,#note header>small{display:none}#note #wishes{margin-bottom:4px}#read #spoken b{margin-bottom:0}#read #note h2{font-size:18px;margin-top:0}}
-@media(prefers-reduced-motion:reduce){#mini,#stage,#home .foot,.layer{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#mini,#stage,.layer{transition:none!important}}
 #returnGift #homigot{flex-basis:100%;max-width:325px;white-space:normal;line-height:1.45;background:#164745;color:#fff8d9;border:1px solid #ae8c52;box-shadow:inset 0 0 0 3px #164745,inset 0 0 0 4px #cdac72;border-radius:8px}
 #passage{position:fixed;inset:0;margin:auto;padding:24px;width:min(92vw,365px);max-height:92dvh;overflow:auto;text-align:center;background:linear-gradient(122deg,#fffbef,#f4e3c4);border:1px solid #dfb373;box-shadow:inset 0 0 0 6px #fffaec,inset 0 0 0 7px #b98d52,0 20px 52px #1b090480;border-radius:12px;color:#412516;z-index:20}
 #passage::backdrop{background:#160d11bc}#passage h2{font-size:22px;letter-spacing:-.04em}#sampleWear{display:block;margin:12px auto 2px;width:min(112px,21vh);height:auto}#passage strong{display:block;font-size:15px;color:#832826;line-height:1.6}#passage p{font-size:14px;line-height:1.65;margin:12px 0 18px}#passage button{display:block;width:100%;min-height:46px;border-radius:7px;font-size:15px;font-weight:650}#passage #bring{background:#144641;color:#ffefc4}#passage #without{margin-top:7px;border:1px solid #bf9c67}#passage #cancelTrip{font-size:14px;text-decoration:underline;text-underline-offset:4px}
-#shareGuide{display:block;font:13px/1.5 system-ui;color:#755036;margin-top:8px}#instantRead{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:18px;min-height:40px;background:#241212c9;color:#fff2d3;padding:4px 17px;font:600 14px system-ui;z-index:2}
+#instantRead{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:18px;min-height:40px;background:#241212c9;color:#fff2d3;padding:4px 17px;font:600 14px system-ui;z-index:2}
 @media (max-height:520px){#instantRead{left:calc(12px + env(safe-area-inset-left));transform:none}}
-#simple{display:flex;gap:6px;margin:5px 0}#simple select{min-width:0;flex:1;height:44px;border:1px solid #a67544;border-radius:6px;background:#fff9ea;color:#512822}#app.typing #simple{display:none}
-#draftWarning{position:absolute;top:55px;left:5%;max-width:90%;font:14px/1.5 system-ui;padding:8px 12px;background:#66231d;color:#fff;border-radius:12px;pointer-events:none;z-index:12}
+#simple{display:flex;gap:6px;margin:5px 0}#simple select{min-width:0;flex:1;height:44px;border:1px solid #a67544;border-radius:6px;background:#fff9ea;color:#512822}
+#app:is([data-at=read],[data-at=sealed]) #draftWarning{display:none}#draftWarning{position:absolute;top:55px;left:5%;max-width:90%;font:14px/1.5 system-ui;padding:8px 12px;background:#66231d;color:#fff;border-radius:12px;pointer-events:none;z-index:12}
 #receiveDraft,#eraseDraft,#wearMade{min-height:44px;font:600 14px system-ui;padding:5px 12px;border-radius:10px}#receiveDraft,#wearMade{background:#124947;color:#fff8df;margin:5px 0}#eraseDraft{color:inherit;text-decoration:underline}
-#done .sheet,.foot{overflow-y:auto;max-height:100%;overscroll-behavior:contain}#done .sheet>*{flex-shrink:0}#done .sheet{justify-content:safe center}
+#done .sheet{overflow-y:auto;max-height:100%;overscroll-behavior:contain}#done .sheet>*{flex-shrink:0}#done .sheet{justify-content:safe center}
 #instantRead{min-height:44px}#sealed .tip{padding-bottom:44px}#mini{pointer-events:none}
+
+/* One editor, including the interval before the optional 3D studio is ready. */
+#dressTitle{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+#dressTitle h1{font-size:19px;color:#65261c;letter-spacing:-.035em}
+#dressNotice{font-size:14px;line-height:1.45;padding-bottom:5px;color:#8f2533}
+#draftShelf summary{cursor:pointer;color:#773a26;line-height:44px;padding:0 6px;font-size:14px}
+#draftShelf>div{position:absolute;top:52px;right:12px;left:12px;z-index:2;padding:12px;max-height:calc(100% - 58px);overflow:auto;border:1px solid #c9a677;border-radius:10px;background:#fff9ed;box-shadow:0 10px 22px #2b160c47;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#draftShelf button{min-height:44px;padding:0 10px;font-size:14px}#resume{border-radius:7px;background:#76241e;color:white}#receiveDraft{width:100%}
+#app:not(.ready) :is(#look,#silk,#tool,#tree,#tabs button[data-for=fire],#tabs button[data-for=yard],#tabs button[data-for=sky]){display:none}
+#simple{flex-wrap:wrap;align-content:center;flex:1;gap:8px;margin-bottom:14px}#simple select{flex-basis:90px;font-size:16px;padding:0 4px}
+#app.ready #simple,#dress #simple[hidden]{display:none}
+#wearNote{font:13px/1.55 system-ui;color:#604532;display:block}
+#dress:focus,#write:focus,#done:focus{outline:0}#draftShelf summary:focus-visible,.sheet button:focus-visible{outline:2px solid #842d19;outline-offset:1px}
+@media(min-aspect-ratio:1/1){#simple select{flex-basis:100%}#draftShelf>div{top:66px;max-height:calc(100% - 72px)}}
+@media(max-height:550px){#dressTitle h1{font-size:16px}#simple select{flex-basis:90px;font-size:14px}#draftShelf>div{top:48px;max-height:calc(100% - 54px)}}
 </style>
 </head>
 <body>
@@ -259,30 +244,27 @@ h1,h2,.year,.label,#spoken,#hello,#quick,#presets button,#phrase{font-family:'Go
   <canvas id="mini" width="640" height="640" aria-hidden="true"></canvas><div id="stage" aria-hidden="true"></div>
   <p id="draftWarning" role="status" hidden>이 초안은 지금 화면에만 남아요. 닫기 전에 링크를 복사하세요.</p>
   <div id="wait" role="status"><i></i>비단에 복을 수놓고 있어요<small>새해 복 많이 받으세요</small></div>
-  <section id="home" class="layer"><div class="foot">
-    <div class="signature"><div class="seal ram"></div><small class="label">2027 정미년 · 붉은 양의 해</small></div>
-    <h1>올해, 어떤 <strong>복</strong>을 <br>보내고 싶나요?</h1>
-    <p role="status">가입 없이 무료로 보내세요<br><span style="font-size:13px">선물이 안 보이나요? 전체 링크를 다시 받아 주세요.</span></p>
-    <div class="selection">
-      <select id="drafts" aria-label="이 탭에서 쓴 편지 선택" hidden></select>
-      <button id="receiveDraft" hidden>방금 공방에서 쓰던 초안 이어 쓰기</button>
-      <button id="resume" hidden>쓰던 편지 이어쓰기</button><button id="eraseDraft" hidden>선택한 초안 삭제</button>
-      <div id="presets" role="group" aria-label="선물할 복 한 가지"></div>
-      <button id="quick" class="main">이 복으로 편지 쓰기</button>
-      <div class="entry"><button id="start">직접 꾸미기</button><button id="demo">받는 모습 미리 보기</button></div>
-    </div>
-  </div></section>
-  <section id="dress" class="layer"><p id="tip"></p>
+  <section id="dress" class="layer" tabindex="-1" aria-labelledby="dressHeading"><p id="tip"></p>
     <div id="look"><button id="west" type="button" aria-label="왼쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M20 15c0-4-4-6-9-6H5m4-5L4 9l5 5"/></svg></button><button id="east" type="button" aria-label="오른쪽으로 돌려 보기"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 4-6 9-6h6m-4-5 5 5-5 5"/></svg></button></div>
-    <div class="sheet"><div id="tabs"><button type="button" data-for="tree">주머니</button><button type="button" data-for="fire">등불</button><button type="button" data-for="yard">소품</button><button type="button" data-for="sky">하늘</button><button type="button" data-for="sets">추천</button></div>
+    <div class="sheet">
+      <div id="dressTitle"><h1 id="dressHeading">복주머니 꾸미기</h1>
+        <details id="draftShelf" hidden><summary>초안 보기</summary><div>
+          <button type="button" id="receiveDraft" hidden>공방 초안 가져오기</button>
+          <select id="drafts" aria-label="이 탭에서 쓴 초안" hidden></select>
+          <button type="button" id="resume" hidden>이어 쓰기</button><button type="button" id="eraseDraft" hidden>초안 삭제</button>
+        </div></details>
+      </div>
+      <p id="dressNotice" role="status" hidden></p>
+      <div id="tabs" role="group" aria-label="꾸미기"><button type="button" data-for="tree">주머니</button><button type="button" data-for="fire">등불</button><button type="button" data-for="yard">소품</button><button type="button" data-for="sky">하늘</button><button type="button" data-for="sets">추천</button></div>
       <div id="tool" role="group" aria-label="선택한 장식 조절"><b id="name"></b><div id="hues" role="group" aria-label="색"></div><div id="sizes" role="group" aria-label="크기"><button id="less" type="button" aria-label="작게">−</button><output id="big"></output><button id="more" type="button" aria-label="크게">+</button></div><div><button id="turn" type="button">돌리기</button><button id="drop" type="button">빼기</button><button id="confirm" type="button">완료</button></div></div>
-      <div id="silk" aria-label="비단 색"></div><div id="tree" class="shelf"></div><div id="fire" class="shelf"></div><div id="yard" class="shelf"></div><div id="sky" class="shelf"></div><div id="sets" class="shelf"></div>
+      <div id="silk" role="group" aria-label="비단 색"></div>
+      <div id="simple" role="group" aria-label="주머니 꾸미기"></div><div id="tree" class="shelf"></div><div id="fire" class="shelf"></div><div id="yard" class="shelf"></div><div id="sky" class="shelf"></div><div id="sets" class="shelf"></div>
       <div class="row"><span id="left" role="status"></span><button type="button" id="restore" hidden>되돌리기</button><button id="next" class="main" type="button">편지 쓰기</button></div></div></section>
-  <section id="write" class="layer"><form class="sheet" novalidate>
-    <div id="bless"><div><b id="sceneName" role="status"></b><span>첫 번째가 대표 복</span></div><div id="choices" role="group" aria-label="선택한 순서대로 복 담기 · 다시 누르면 빼기"></div></div>
+  <section id="write" class="layer" tabindex="-1" aria-label="편지 쓰기"><form class="sheet" novalidate>
+    <div id="bless"><div><b>담을 복 (선택)</b><span id="sceneName" role="status"></span></div><div id="choices" role="group" aria-label="선택한 순서대로 복 담기 · 다시 누르면 빼기"></div></div>
     <div class="names"><label>받는 분 (선택)<input id="to" autocomplete="off" enterkeyhint="next" placeholder="민지"></label><label>보내는 분 (선택)<input id="from" autocomplete="off" enterkeyhint="next" placeholder="지은"></label></div>
     <div class="mid"><div class="assist"><label for="text">편지</label><button type="button" id="revert" hidden>되돌리기</button><button type="button" aria-haspopup="dialog" id="suggest">문장 추천</button></div><textarea id="text" placeholder="올해 고마웠던 순간을 한 줄 적어 보세요."></textarea></div>
-    <div class="row"><button id="prev" type="button">이전</button><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">다 썼어요</button></div></form></section>
+    <div class="row"><button id="prev" type="button">이전</button><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">완성하기</button></div></form></section>
   <div id="suggestions" role="dialog" aria-modal="true" aria-label="문장 추천" hidden><div>
     <h2>어떤 마음을 담을까요?</h2>
     <div class="tones"><button id="formal">존댓말</button><button id="casual">반말</button></div>
@@ -290,13 +272,14 @@ h1,h2,.year,.label,#spoken,#hello,#quick,#presets button,#phrase{font-family:'Go
     <small>문장을 넣고 내 말로 고쳐 보세요.</small>
     <div class="row"><button id="cancelPhrase">취소</button><button class="main" id="use"></button></div>
   </div></div>
-  <section id="done" class="layer"><div class="sheet"><h2>복주머니가 완성됐어요</h2>
+  <section id="done" class="layer" tabindex="-1" aria-label="미리보기와 공유"><div class="sheet"><h2>복주머니가 완성됐어요</h2>
     <details id="review"><summary id="addressee"></summary><div id="reviewText"></div></details>
     <p id="said" role="status"></p><input id="link" readonly hidden aria-label="복주머니 주소">
     <div class="send"><button id="share" class="main">공유하기</button><button id="copy">링크 복사</button></div>
-    <span id="shareGuide">공유창에서 카카오톡을 고르거나 링크를 복사해 보내세요.</span>
-    <div class="row"><button id="preview" class="line">받는 화면 보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div>
-    <button id="reuse">같은 디자인으로 다른 분께 쓰기</button><button id="wearMade" hidden>이 장식 달고 걷기</button>
+    <div class="row"><button id="preview" class="line">받는 화면 미리보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div>
+    <button id="reuse">같은 디자인으로 새 편지 만들기</button>
+    <button id="wearMade" aria-describedby="wearNote" hidden>달고 마을로 돌아가기</button>
+    <small id="wearNote" hidden>달면 주변 사람에게 대표 장식만 보여요. 이름과 편지는 보내지 않아요.</small>
     </div></section>
   <section id="sealed" class="layer"><button id="hit" aria-label="복주머니 열기" aria-describedby="hello around"></button><div class="tip"><small class="year">2027 정미년 · 붉은 양의 해</small><b id="hello"></b><span class="opener">편지 열기</span><small id="around">옆으로 끌어 돌려 보세요</small></div><button id="instantRead" type="button">바로 읽기</button></section>
   <section id="read" class="layer">
@@ -311,18 +294,17 @@ h1,h2,.year,.label,#spoken,#hello,#quick,#presets button,#phrase{font-family:'Go
       <header><div class="ram imprint"></div><small>2027 정미년 · 붉은 양의 해</small><h2>새해 복 많이 받으세요</h2></header>
       <div id="wishes" hidden></div>
       <div id="spoken" aria-live="polite"></div>
-      <div id="returnGift" hidden><button type="button" id="reply">답장 쓰기</button><button type="button" id="village">새해마을로 떠나기</button><small>구 마을에는 복과 비단색, 대표 자수만 가져가요.</small><button type="button" id="homigot">받은 복주머니를 들고 호미곶으로</button></div>
+      <div id="returnGift" hidden><button type="button" id="reply">답장 쓰기</button><button type="button" id="village">새해마을로 가기</button><small>새해마을엔 복과 비단색, 대표 자수만 가져가요.</small><button type="button" id="homigot" aria-haspopup="dialog">호미곶에 장식 가져가기</button></div>
       <div id="souvenir" hidden><button id="keep" type="button"></button><button type="button" id="sendPrint" hidden>그림만 공유</button><span id="privacy" role="status"></span><img id="print" alt="2027년 정미년 첫빛 기념 그림" hidden></div>
       <canvas id="hills" width="1080" height="160" aria-hidden="true"></canvas>
     </article>
     <div id="after"><button id="again" class="line">다시 감상</button><button id="further" hidden>더 읽기 ↓</button><button id="mine" class="line">나도 만들기</button></div></section>
-  <section id="plain" class="layer"><article id="letter"></article><button id="back" class="main" type="button">나도 만들기</button></section>
   <button id="mute" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16M9 9l11-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="no" d="M3 3l18 18"/></svg><span>노래 켜기</span></button>
 </div>
-<dialog hidden id="passage" aria-labelledby="passTitle"><h2 id="passTitle">호미곶에 가져갈 작은 복</h2>
+<dialog hidden id="passage" aria-labelledby="passTitle" aria-describedby="passNote"><h2 id="passTitle">호미곶에 가져갈 대표 장식</h2>
 <canvas id="sampleWear" aria-hidden="true"></canvas><strong id="sampleLabel"></strong>
-<p>위 장식만 허리에 달아요. 이름·편지·손그림은 가져가지 않아요. 처음엔 나만 보고, 원할 때 광장 사람들에게 보여줄 수 있어요.</p>
-<button id="bring">장식 들고 가기</button><button id="without">장식 없이 가기</button><button id="cancelTrip">편지로 돌아가기</button></dialog>
+<p id="passNote">허리에 달면 주변 사람들에게 이 장식만 보여요. 이름과 편지, 손그림은 마을에 보내지 않아요.</p>
+<button id="bring" aria-describedby="passNote">장식 가져가기</button><button id="without">장식 없이 가기</button><button id="cancelTrip">편지로 돌아가기</button></dialog>
 <!--SCRIPT-->
 </body>
 </html>

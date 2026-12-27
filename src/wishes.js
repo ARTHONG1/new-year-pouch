@@ -25,7 +25,7 @@ export function chooser(room,changed,$){
      b.setAttribute('aria-pressed',pos>=0);b.lastChild.textContent=pos<0?'＋':pos+1;
      b.setAttribute('aria-label',wishes[id].join(' · ')+(pos===0?' · 대표 복':pos>0?' · '+(pos+1)+'번째':''));
    }
-   $('sceneName').textContent=ids.length?`첫빛 · ${wishes[ids[0]][1]}`:'기본 개봉 · 복을 골라 보세요';
+   $('sceneName').textContent=ids.length?`처음 보일 장면: ${wishes[ids[0]][1]}`:'편지가 바로 열려요';
  }
  update();return update;
 }
