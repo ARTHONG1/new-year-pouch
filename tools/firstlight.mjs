@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync} from 'node:fs';
-import {launch,NOGL,URL0,PHONE} from './pw.mjs';
+import {launch,NOGL,URL0,PHONE,hasStage,draft as readDraft,design} from './pw.mjs';
 import {encode,decode} from '../src/link.js';
 import {sample,wishes} from '../src/plan.js';
 const text='네가 먼저 건넨 말 한마디. 🌄\n\n<고마워> & 새해에도 함께하자!',note={to:'친구',from:'우리 반',text};
@@ -27,8 +27,8 @@ async function targets(p,selectors){
 const browser=await launch();let url;
 try{
  const p=observe(await browser.newPage({...PHONE,reducedMotion:'reduce'}));await p.goto(URL0);await p.waitForSelector('#home.on');
- assert(await p.evaluate(()=>!!card.stage));
- const tap=s=>p.tap(s),pick=id=>tap(`[data-wish="${id}"]`),draft=()=>p.evaluate(()=>card.draft);
+ assert(await hasStage(p));
+ const tap=s=>p.tap(s),pick=id=>tap(`[data-wish="${id}"]`),draft=()=>readDraft(p);
  const sizes=[[320,568],[568,320],[844,390],[1440,810],[390,844]];
  for(const [width,height] of sizes){await p.setViewportSize({width,height});await targets(p,'#start,#demo')}
  const before=await draft();await tap('#demo');assert.equal(await p.textContent('#hello'),'선생님이 보낸 복주머니');await tap('#hit');await p.waitForSelector('#read.shown');await tap('#mine');assert.deepEqual(await draft(),before);
@@ -70,6 +70,6 @@ const flat=await launch(NOGL);try{
  const print=async()=>{await p.evaluate(()=>document.fonts.ready);const [file]=await Promise.all([p.waitForEvent('download'),p.tap('#keep')]);return readFileSync(await file.path())};
  const first=await print();await p.goto(URL0+'#'+encode({...message([2,5,10]),to:'벗',from:'친구',text:'다른 글'}));await p.waitForSelector('#read.shown');assert((await p.textContent('#spoken')).includes('다른 글'));
  assert(first.equals(await print()),'같은 복이면 이름과 본문에 관계없이 같은 그림');
- await p.tap('#mine');await p.tap('[data-wish="2"]');assert.deepEqual(await p.evaluate(()=>card.draft.room.wishes),[5,2]);
+ await p.tap('#mine');await p.tap('[data-wish="2"]');assert.deepEqual((await design(p)).wishes,[5,2]);
 }finally{await flat.close()}
 assert.deepEqual(errors,[]);console.log('기본 개봉·3D 미지원·오류·외부 요청 검사 통과');

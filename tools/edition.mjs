@@ -1,4 +1,4 @@
-import {launch,URL0,PHONE,webkit,firefox} from './pw.mjs';
+import {launch,URL0,PHONE,webkit,firefox,draft} from './pw.mjs';
 import {encode,decode} from '../src/link.js';
 import {edition,editions} from '../src/plan.js';
 import {readFileSync,mkdirSync} from 'node:fs';
@@ -25,7 +25,7 @@ async function page(extra={}){
  });return p;
 }
 try{
- const p=await page();const tap=s=>device.hasTouch?p.tap(s):p.click(s);const state=()=>p.evaluate(()=>card.draft);
+ const p=await page();const tap=s=>device.hasTouch?p.tap(s):p.click(s);const state=()=>draft(p);
  await p.goto(URL0);await tap('#start');await tap('#tree button:first-child');const original=await state();await tap('[data-for=sets]');
  for(const [i,{id}] of editions.entries()){
    await tap(`#sets button:nth-child(${i+1})`);assert.deepEqual((await state()).room,edition(id));
@@ -61,7 +61,7 @@ try{
  console.log('실시간 개봉·PNG 재시도·다운로드·파일만 공유 모의 검사·중단 통과',png.length);
  if(engine==='chrome'){
    await q.click('#again');await q.click('#hit');await q.waitForSelector('#dawn:visible');
-   await q.evaluate(()=>card.stage.canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+   await q.locator('#stage.on canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
    await q.waitForSelector('#app.flat #read.shown');assert((await q.textContent('#spoken')).includes(note.text));await q.click('#reply');await q.waitForSelector('#write.on');assert.equal(await q.inputValue('#to'),note.from);
    const flat=await page();await flat.addInitScript(()=>{Object.defineProperty(window,'sessionStorage',{get(){throw Error('disabled')}});Object.defineProperty(Intl,'Segmenter',{value:undefined});const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:get.call(this,k,...a)}});
    await flat.goto(link);await flat.waitForSelector('#read.shown');assert.equal(await flat.textContent('#spoken'),family.repeat(200));await flat.click('#mine');await flat.fill('#text','새 편지');await flat.click('#write .main');await flat.waitForSelector('#done.on');await flat.close();console.log('그래픽 중단·저장소 차단·구형 분절기·3D 미지원 통과');
