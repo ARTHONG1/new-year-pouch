@@ -141,24 +141,63 @@ function render(data){
  },'image/png'));
 }
 
-export function letterImages($,signal,getData,resize){
+// KakaoTalk cannot reliably hand a local blob: URL to its download manager.
+// data: is used only as an inline image source, never as a navigation target.
+function inlinePNG(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);reader.onerror=reject;
+  reader.readAsDataURL(blob);
+ });
+}
+export function letterImages($,signal,getData,getLetterURL,resize){
+ const inTalk=/KAKAOTALK/i.test(navigator.userAgent);
  const resets=['saveLetter','saveReceived'].map(id=>{
   const button=$(id),box=button.parentElement,link=box.querySelector('a'),image=box.querySelector('img'),status=box.querySelector('span');
+  const external=box.querySelector('.externalSave'),copy=external.querySelector('button'),hint=external.querySelector('small'),field=external.querySelector('input');
   let url,version=0;
   image.addEventListener('load',resize,{signal});
+  image.addEventListener('error',()=>{
+   if(image.hasAttribute('src'))status.textContent='이미지가 열리지 않으면 아래 링크를 복사해 다른 브라우저에서 저장하세요.';
+  },{signal});
+  copy.addEventListener('click',async()=>{
+   const current=version,address=getLetterURL();
+   if(!address||external.hidden)return;
+   const steps='Chrome 또는 Safari 주소창에 붙여넣고 ‘바로 읽기’ → ‘편지 이미지 저장’을 누르세요.';
+   copy.disabled=true;
+   try{
+    await navigator.clipboard.writeText(address);if(current!==version)return;
+    field.hidden=true;hint.textContent='복사했어요. '+steps;
+   }catch{
+    if(current!==version)return;
+    hint.textContent='아래 주소를 직접 복사하세요. '+steps;
+    field.value=address;field.hidden=false;field.focus();field.select();
+   }finally{if(current===version){copy.disabled=false;resize()}}
+  },{signal});
+  function save(){
+   if(!link.hidden){try{link.click();return}catch{link.hidden=true;link.removeAttribute('href')}}
+   status.textContent='아래 편지 원본을 길게 눌러 저장하세요.';
+   box.scrollIntoView({block:'start'});
+  }
   button.addEventListener('click',async()=>{
-   if(url){link.click();return}
+   if(image.hasAttribute('src')){save();return}
    const current=++version;button.disabled=true;status.textContent='편지를 한지에 담고 있어요…';
+   external.hidden=false;hint.textContent='저장 메뉴가 없으면 Chrome이나 Safari에서 열어 보세요. 링크를 가진 사람은 편지를 읽을 수 있어요.';
    try{
     const blob=await render(getData());if(version!==current)return;
-    url=URL.createObjectURL(blob);link.href=image.src=url;image.hidden=link.hidden=false;
+    if(!blob.size||blob.type!=='image/png')throw new Error('PNG');
+    if(!inTalk&&'download' in link){try{url=URL.createObjectURL(blob)}catch{/* Inline fallback */}}
+    const src=url||await inlinePNG(blob);if(version!==current)return;
+    image.src=src;image.hidden=false;
+    if(url){link.href=url;link.hidden=false}
     status.textContent='저장이 안 되면 아래 이미지를 길게 누르거나 우클릭하세요.';
-    link.click();
+    save();
    }catch{if(version===current)status.textContent='이미지를 만들지 못했어요. 다시 눌러 주세요.'}
    finally{if(version===current){button.disabled=false;resize()}}
   },{signal});
   return ()=>{
-   version++;button.disabled=false;status.textContent='';link.hidden=image.hidden=true;
+   version++;button.disabled=copy.disabled=false;status.textContent=hint.textContent=field.value='';
+   external.hidden=field.hidden=link.hidden=image.hidden=true;
    link.removeAttribute('href');image.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;
   };
  });

@@ -105,7 +105,9 @@ $('write').addEventListener('focusin',queueFit);$('write').addEventListener('foc
 addEventListener('resize',queueFit,{signal});window.visualViewport?.addEventListener('resize',queueFit,{signal});window.visualViewport?.addEventListener('scroll',queueFit,{signal});
 if(window.ResizeObserver){ro=new ResizeObserver(queueFit);for(const el of root.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
 $('from').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('text').focus()}};
-const clearImages=letterImages($,signal,()=>mode==='read'?got:draft(),readMore);
+// Only a received letter has its own fragment. Editors and workshop previews use the sealed draft.
+const clearImages=letterImages($,signal,()=>mode==='read'?got:draft(),
+ ()=>mode==='read'&&!preview&&!host?giftRoot+location.hash:shared,readMore);
 function show(id){
  clearImages();
  resetPhrases();shelf.open=false;$('dressNotice').hidden=true;
