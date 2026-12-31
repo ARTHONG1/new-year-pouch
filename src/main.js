@@ -1,5 +1,5 @@
-import {departure,fromVillage} from './bridge.js';
-import {chooser,printer} from './wishes.js';
+import {fromVillage} from './bridge.js';
+import {chooser,wishBadges} from './wishes.js';
 import {stationery,reveal} from './newyear.js';
 import {phrases} from './greeting.js';
 import {letterImages} from './letter-image.js';
@@ -9,13 +9,13 @@ import {drafts,newSlot} from './drafts.js';
 import {ornament} from './emblem.js';
 import {tidy,letter,chars,encode,decode,problem} from './link.js';
 import {silk,thread,patterns,lines,fabrics,goods,skies,blank,tidyRoom,scale,edition,editions,wishes} from './plan.js';
-export function compose({root=document,sound,homigot,host,scene}){
+export function compose({root=document,sound,host,scene}){
 const lifetime=new AbortController(),signal=lifetime.signal,store=drafts(!!host);
 const giftRoot=['localhost','127.0.0.1'].includes(location.hostname)?`http://${location.hostname}:5186/`:'https://arthong1.github.io/new-year-pouch/';
 const $=id=>root.getElementById(id),app=$('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stage,mode,room={...blank(),wishes:[5]},zone='tree',selection=null,line=-1,preview=false,got,shared='',cancelReveal,box;
 stationery(root);
-const imprint=printer($);
+const imprint=ids=>wishBadges($,ids);
 const resetPhrases=phrases($);
 let replay=false,tooling=false,flat=false,replying=false;
 function display(){
@@ -164,7 +164,6 @@ function route(){
 }
 if(!host){
  addEventListener('popstate',route);addEventListener('hashchange',route);
- homigot($,()=>mode==='read'&&!preview?got?.room:null);
  $('receiveDraft').onclick=()=>{
    const data=store.incoming();if(!data){listDrafts();return}
    loadSlot(newSlot(),data);separate=true;if(save())store.decline();go('dress');
@@ -204,8 +203,8 @@ $('edit').onclick=()=>go('write');$('redo').onclick=()=>go('dress');$('preview')
 $('reply').onclick=()=>fresh(true);
 $('village').onclick=()=>{
  if(mode!=='read'||preview||!got)return;
- const root=['localhost','127.0.0.1'].includes(location.hostname)?`http://${location.hostname}:5182/`:'https://arthong1.github.io/new-year-village/';
- location.assign(root+departure(got.room));
+ const root=['localhost','127.0.0.1'].includes(location.hostname)?`http://${location.hostname}:5192/`:'https://arthong1.github.io/new-year-village-2/';
+ location.assign(root);
 };
 $('copy').onclick=()=>send(true);$('share').onclick=()=>send(false);
 async function send(copyOnly){

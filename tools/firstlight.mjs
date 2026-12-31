@@ -56,19 +56,19 @@ try{
    assert.equal(await q.textContent('#wishes'),data.room.wishes.map(k=>wishes[k][0]).join(''));
    assert(await q.evaluate(()=>document.activeElement.id==='note'));
    await q.waitForFunction(()=>document.querySelector('#dawn').width===1&&document.querySelector('#dawn').hidden);
-   const [file]=await Promise.all([q.waitForEvent('download'),q.tap('#keep')]);const png=readFileSync(await file.path());
-   assert.equal(file.suggestedFilename(),`2027-첫빛-${wishes[id][0]}.png`);assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1080,1440]);assert(png.length>100000);prints.push(png.length);
-   assert(await q.isVisible('#print'));await q.tap('#again');await q.tap('#hit');await q.tap('#skip');await q.waitForSelector('#read.shown');assert(await q.isHidden('#print'));assert(await q.isHidden('#dawn'));console.log(wishes[id][0],'수신·장면·PNG·재생·건너뛰기',png.length);
+   const [file]=await Promise.all([q.waitForEvent('download'),q.tap('#saveReceived')]);const png=readFileSync(await file.path());
+   assert.equal(file.suggestedFilename(),'새해-편지.png');assert.equal(png.readUInt32BE(16),1080);assert(png.readUInt32BE(20)>=1400);assert(png.length>100000);prints.push(png.length);
+   assert(await q.isVisible('#read .letterExport img'));await q.tap('#again');await q.tap('#hit');await q.tap('#skip');await q.waitForSelector('#read.shown');assert(await q.isHidden('#read .letterExport img'));assert(await q.isHidden('#dawn'));console.log(wishes[id][0],'수신·장면·PNG·재생·건너뛰기',png.length);
  }
- assert.equal(new Set(prints).size,3);
- await q.goto(URL0+'#'+encode(message([])));await q.tap('#hit');await q.waitForSelector('#skip');assert(await q.isHidden('#dawn'));await q.tap('#skip');assert(await q.isHidden('#keep'));
+ assert.equal(prints.length,3);assert.equal(prints[1],prints[2],'같은 편지는 첫빛 장면에 관계없이 같은 용량');
+ await q.goto(URL0+'#'+encode(message([])));await q.tap('#hit');await q.waitForSelector('#skip');assert(await q.isHidden('#dawn'));await q.tap('#skip');await q.waitForSelector('#read.shown');assert(await q.isVisible('#saveReceived'));assert.equal(await q.locator('#homigot,#keep,#souvenir,#returnGift small').count(),0);
  await q.close();
 }finally{await browser.close()}
 const flat=await launch(NOGL);try{
  const p=observe(await flat.newPage(PHONE));await p.goto(url);await p.waitForSelector('#read.shown');assert.equal(await p.textContent('#wishes'),'건강행복도전');assert((await p.textContent('#spoken')).includes(text));
- const print=async()=>{await p.evaluate(()=>document.fonts.ready);const [file]=await Promise.all([p.waitForEvent('download'),p.tap('#keep')]);return readFileSync(await file.path())};
+ const print=async()=>{await p.evaluate(()=>document.fonts.ready);const [file]=await Promise.all([p.waitForEvent('download'),p.tap('#saveReceived')]);return readFileSync(await file.path())};
  const first=await print();await p.goto(URL0+'#'+encode({...message([2,5,10]),to:'벗',from:'친구',text:'다른 글'}));await p.waitForSelector('#read.shown');assert((await p.textContent('#spoken')).includes('다른 글'));
- assert(first.equals(await print()),'같은 복이면 이름과 본문에 관계없이 같은 그림');
+ assert(!first.equals(await print()),'이름과 본문이 바뀌면 편지 이미지도 달라짐');
  await p.tap('#mine');await p.waitForSelector('#dress.on #simple');await p.tap('#next');await p.tap('[data-wish="2"]');assert.deepEqual((await design(p)).wishes,[5,2]);
 }finally{await flat.close()}
 assert.deepEqual(errors,[]);console.log('기본 개봉·3D 미지원·오류·외부 요청 검사 통과');

@@ -13,7 +13,7 @@ const template=`<style>${css}
 #app #mute,#app #reuse{display:none}#app #leaveShop{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));border-radius:24px;min-height:44px;padding:0 14px;background:#22191ad9;border:1px solid #efd4a674;z-index:7;font:600 14px system-ui;color:#fff0c8}
 #app #dress #tip{padding:0 10px 0 136px}#app.full[data-at=write] #write .sheet{max-height:calc(100% - max(58px,env(safe-area-inset-top) + 50px))}#app:has(#suggestions:not([hidden])) #leaveShop{display:none}#app #done .sheet{padding-block:12px}#app #wearMade{display:block;width:100%}
 @media(max-height:480px){#app #dress #tip{display:none}}@media(max-width:480px){#app #dress #tip{font-size:12px;text-align:right}}
-</style>`+html.split('<body>')[1].split('<dialog hidden id="passage"')[0];
+</style>`+html.split('<body>')[1].split('<!--SCRIPT-->')[0];
 const symbols=new Set();
 // Static list taken only from imports actually used by this studio. No second Three.js.
 const plugin={name:'lease',setup(b){b.onLoad({filter:/\/src\/[^/]+\.js$/},({path})=>{

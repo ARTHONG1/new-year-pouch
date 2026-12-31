@@ -51,14 +51,14 @@ try{
  assert.equal((await state()).text,'공유하지 않을 개인 초안');await p.close();console.log('추천 3종·되돌리기·6개 화면·200자·답장/원래 초안 통과');
  const q=await page({reducedMotion:'no-preference'});await q.goto(URL0+'#'+encode(note));await q.click('#hit');await q.waitForSelector('#dawn:visible');await q.waitForSelector('#read.shown');
  await q.evaluate(()=>{const proto=HTMLCanvasElement.prototype,orig=proto.toBlob;proto.toBlob=function(cb){proto.toBlob=orig;cb(null)}});
- await q.click('#keep');await q.waitForFunction(()=>document.querySelector('#privacy').textContent.includes('다시 시도'));
- const [file]=await Promise.all([q.waitForEvent('download'),q.click('#keep')]);const png=readFileSync(await file.path());
- assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1080,1440]);await q.waitForFunction(()=>document.querySelector('#print').naturalWidth===1080);
- await q.click('#sendPrint');assert.deepEqual(await q.evaluate(()=>window.sent),[['files'],file.suggestedFilename().normalize('NFC'),png.length]);
- await q.click('#again');await q.click('#hit');await q.click('#skip');await q.waitForSelector('#read.shown');assert(await q.isHidden('#print'));
- await q.evaluate(()=>{document.querySelector('#keep').click();document.querySelector('#again').click()});await q.waitForSelector('#sealed.on');
- await q.click('#hit');await q.click('#skip');await q.waitForSelector('#read.shown');assert(!await q.getAttribute('#print','src'));
- console.log('실시간 개봉·PNG 재시도·다운로드·파일만 공유 모의 검사·중단 통과',png.length);
+ await q.click('#saveReceived');await q.waitForFunction(()=>document.querySelector('#read .letterExport span').textContent.includes('다시 눌러 주세요.'));
+ const [file]=await Promise.all([q.waitForEvent('download'),q.click('#saveReceived')]);const png=readFileSync(await file.path());
+ assert.equal(png.readUInt32BE(16),1080);assert(png.readUInt32BE(20)>=1400);assert.equal(file.suggestedFilename(),'새해-편지.png');await q.waitForFunction(()=>document.querySelector('#read .letterExport img').naturalWidth===1080);
+ assert.equal(await q.locator('#sendPrint,#homigot,#privacy,#souvenir,#keep,#passage').count(),0);assert.equal(await q.evaluate(()=>window.sent),undefined);
+ await q.click('#again');await q.click('#hit');await q.click('#skip');await q.waitForSelector('#read.shown');assert(await q.isHidden('#read .letterExport img'));
+ await q.evaluate(()=>{document.querySelector('#saveReceived').click();document.querySelector('#again').click()});await q.waitForSelector('#sealed.on');
+ await q.click('#hit');await q.click('#skip');await q.waitForSelector('#read.shown');assert(!await q.getAttribute('#read .letterExport img','src'));
+ console.log('실시간 개봉·PNG 재시도·다운로드·자동 전송 없음·중단 통과',png.length);
  if(engine==='chrome'){
    await q.click('#again');await q.click('#hit');await q.waitForSelector('#dawn:visible');
    await q.locator('#stage.on canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());

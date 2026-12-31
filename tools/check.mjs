@@ -18,7 +18,10 @@ await legacy.waitForSelector('#read.shown');assert.equal(await legacy.textConten
 const second='bLYw9DoJAEEYHxTUhWngCxwvYehEtjIWtB_AAJlIQ41_BKgqb0BhaEjDByA3sPQQ73MFZYvUmeW8-C0AIAZsldEH0FlOwGY-ZQWe1tlqMoIEAk9iiP5yDbYnO92oa61NAG8Rg8mKA49QywlrmqE83kh5SLHVyRvKCKotRJ0eSAV1yuvtjh7Yel3Q9653PyiO1r94npHBLykVSJanc0Qfj-M2lZFMVBerU16zMwH8BdfZsGsVnGlJUkltwMPoB61';
 await legacy.goto(URL0+'#'+second);await legacy.tap('#sealed.on #hit');await legacy.waitForSelector('#read.shown');
 assert((await legacy.textContent('#spoken')).includes(decode(second).text));
-await legacy.close();console.log('두 이전 배포 링크의 장식과 편지 열기 통과');
+await legacy.waitForSelector('#note #saveReceived:visible');await legacy.waitForSelector('#note #village:visible');
+assert.deepEqual(await legacy.locator('#note button:visible').evaluateAll(els=>els.map(el=>el.id)),['saveReceived','reply','village']);
+assert.equal(await legacy.locator('#homigot,#passage,#keep,#souvenir,#privacy,#returnGift small').count(),0);
+await legacy.close();console.log('두 이전 배포 링크의 장식과 편지 열기, 수신 화면 정리 통과');
 
 // Touch events, not mouse clicks. Shrink the visible area to model an on-screen keyboard.
 const mobile=await b.newPage(PHONE);setup(mobile);

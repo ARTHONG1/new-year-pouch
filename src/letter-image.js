@@ -1,12 +1,16 @@
 import {chars} from './link.js';
 
-const W=1080, column=838;
-const face=size=>`${size}px AppleMyungjo, Batang, "Noto Serif KR", serif`;
+const W=1080, column=874;
+// Use the same bold face for wrapping, ink bounds and final drawing.
+const face=size=>`700 ${size}px AppleMyungjo, Batang, "Noto Serif KR", serif`;
 
 // Keep each grapheme intact. Prefer a nearby word boundary but never drop spaces.
 function layout(c,{to,from,text}){
  const rows=[];
- const size=Math.max(28,Math.min(50,Math.floor(1930/text.split('\n').length)));
+ const lines=text.split('\n');
+ const size=Math.max(38,Math.min(56,Math.floor(2080/lines.length)));
+ // Keep letters large on a narrow phone. Reduce leading, not ink, on tall notes.
+ const leading=lines.length>36 ? .42 : .6;
  function add(part,px,kind){
   c.font=face(px);
   const units=chars(part);
@@ -23,13 +27,13 @@ function layout(c,{to,from,text}){
    const m=c.measureText(line),left=Math.max(0,m.actualBoundingBoxLeft||0);
    const width=left+Math.max(m.width,m.actualBoundingBoxRight||0);
    const up=Math.max(.85*px,m.actualBoundingBoxAscent||0),down=Math.max(.22*px,m.actualBoundingBoxDescent||0);
-   rows.push({kind,line,px,left,width,up,height:up+down+(line ? .6 : .08)*px});
+   rows.push({kind,line,px,left,width,up,height:up+down+(line ? leading : .08)*px});
    first=last;
   }while(first<units.length);
  }
- if(to)add(to+'에게',38,'to');
- for(const line of text.split('\n'))add(line,size,'body');
- if(from)add(from+' 드림',38,'from');
+ if(to)add(to+'에게',48,'to');
+ for(const line of lines)add(line,size,'body');
+ if(from)add(from+' 드림',48,'from');
  let y=0;
  for(const [i,r] of rows.entries()){
   if(i&&rows[i-1].kind!==r.kind)y+=r.kind==='from'?58:24;
@@ -130,7 +134,7 @@ function render(data){
   const ratio=Math.min(1,column/r.width),space=column-r.width*ratio;
   const x=(W-column)/2+(r.kind==='from'?space:r.kind==='body'&&center?space/2:0);
   c.save();c.translate(x,top+r.baseline);c.scale(ratio,1);c.font=face(r.px);
-  c.fillStyle=r.kind==='body'?'#30261f':'#6a4533';c.fillText(r.line,r.left,0);c.restore();
+  c.fillStyle=r.kind==='body'?'#211912':'#492c20';c.fillText(r.line,r.left,0);c.restore();
  }
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
   canvas.width=canvas.height=1; if(blob)resolve(blob);else reject(new Error('PNG'));

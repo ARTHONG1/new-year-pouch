@@ -31,7 +31,7 @@ async function run([id,width,height,raw,from],embedded){
   proto.fillText=function(s,x,y,...args){
    if(this.font.includes('AppleMyungjo')&&this.canvas.height>=1400){
     const m=this.measureText(s),t=this.getTransform(),w=this.canvas.width,h=this.canvas.height;
-    window.proof.push({s,w,h,left:t.e+t.a*(x-m.actualBoundingBoxLeft),right:t.e+t.a*(x+m.actualBoundingBoxRight),top:t.f+t.d*(y-m.actualBoundingBoxAscent),bottom:t.f+t.d*(y+m.actualBoundingBoxDescent)});
+    window.proof.push({s,w,h,font:this.font,left:t.e+t.a*(x-m.actualBoundingBoxLeft),right:t.e+t.a*(x+m.actualBoundingBoxRight),top:t.f+t.d*(y-m.actualBoundingBoxAscent),bottom:t.f+t.d*(y+m.actualBoundingBoxDescent)});
    }
    return draw.call(this,s,x,y,...args);
   };
@@ -47,6 +47,7 @@ async function run([id,width,height,raw,from],embedded){
   const rows=await p.evaluate(()=>window.proof),expected=(data.to?data.to+'에게':'')+data.text.replaceAll('\n','')+(data.from?data.from+' 드림':'');
   assert(rows.length&&rows.map(r=>r.s).join('')===expected,tag+' text');
   assert.deepEqual(rows.flatMap(r=>chars(r.s)),chars(expected));
+  assert(rows.every(r=>/^(700|bold) /.test(r.font)),tag+' bold text and signature');
   assert(rows.every((r,i)=>r.w===w&&r.h===h&&r.left>=0&&r.right<=w&&r.top>0&&r.bottom<h&&(!i||r.top>rows[i-1].bottom)),tag+' bounds');
   assert(await img.evaluate(el=>el.getBoundingClientRect().width>100&&el.getBoundingClientRect().right<=innerWidth+1));
   const sha=createHash('sha256').update(buf).digest('hex');
@@ -69,7 +70,10 @@ async function run([id,width,height,raw,from],embedded){
   if(embedded){await click('#loom #wearMade');await p.waitForSelector('#studio',{state:'hidden'});await p.waitForFunction(()=>window.__world.walker.active);assert((await p.getAttribute('#worldPlay','title')).includes('30초'))}
   else {await click('#edit');assert.equal(await p.locator('#done .letterExport img').getAttribute('src'),null)}
   await p.goto(link);if(await p.locator('#sealed.on').count())await click('#instantRead');await p.waitForSelector('#read.shown');
-  assert((await p.textContent('#spoken')).includes(text));assert.equal(await download('#saveReceived',data,'read'),hash);
+  assert((await p.textContent('#spoken')).includes(text));
+  assert(await p.locator('#spoken').evaluate(e=>[e,...e.querySelectorAll('em')].every(n=>Number(getComputedStyle(n).fontWeight)>=700)));
+  assert.equal(await p.locator('#homigot,#keep,#souvenir,#passage,#returnGift small').count(),0);
+  assert.equal(await download('#saveReceived',data,'read'),hash);
   if(id==='sample'&&!embedded){
    const old={...data,to:'오랜 벗',text:'예전 편지도 그대로 열려요.'};await p.goto(URL0+'#'+encode(old));await p.waitForSelector('#sealed.on');await click('#instantRead');await p.waitForSelector('#read.shown');
    assert((await p.textContent('#spoken')).startsWith(old.to+'에게'));await download('#saveReceived',old,'legacy');
