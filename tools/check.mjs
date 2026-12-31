@@ -41,9 +41,9 @@ for(const [w,h] of [[390,760],[430,932],[568,320],[667,375],[844,390],[320,568]]
 }
 await tap('#more');await tap('#turn');await tap('#hues button:last-child');await tap('#confirm');
 assert.deepEqual((await design(mobile)).marks[0],[20,128,95,7,5,1]);
-await tap('#next');await tap('#to');
-for(const [w,h] of [[667,200],[390,340],[320,275]])await viewport(w,h,['#to','#from','#text','#write .main']);
-await mobile.fill('#to','벗');await mobile.press('#to','Enter');assert(await mobile.locator('#from').evaluate(el=>el===document.activeElement));
+await tap('#next');assert.equal(await mobile.locator('#to').count(),0);await tap('#from');
+for(const [w,h] of [[667,200],[390,340],[320,275]])await viewport(w,h,['#from','#text','#write .main']);
+assert(await mobile.locator('#from').evaluate(el=>el===document.activeElement));
 await mobile.fill('#from','친구');await mobile.press('#from','Enter');assert(await mobile.locator('#text').evaluate(el=>el===document.activeElement));
 const long=('설'.repeat(19)+'\n').repeat(9)+'새'.repeat(20);
 await mobile.fill('#text',long+'!');assert.match(await mobile.textContent('#warn'),/200/);
@@ -87,7 +87,7 @@ for(const [id,device] of [['desk',DESK],['phone',PHONE]]){
  await click('#mute');await p.waitForSelector('#app:not(.singing) #mute[aria-label="노래 켜기"]');
  if(local)await p.waitForFunction(()=>!card.sound.on);
  await click('#next');await click('#write .main');await screen('write');assert(await p.textContent('#warn'));
- for(let key of ['from','to','text'])await p.fill('#'+key,note[key]);await click('#write .main');await screen('done');let url=await p.inputValue('#link');assert(url.startsWith(URL0+'#b'));let decoded=decode(url.split('#')[1]);assert.deepEqual(decoded,{...note,room:await state()});console.log(id,'작성 및 링크 복원',url.length);
+ for(let key of ['from','text'])await p.fill('#'+key,note[key]);await click('#write .main');await screen('done');let url=await p.inputValue('#link');assert(url.startsWith(URL0+'#b'));let decoded=decode(url.split('#')[1]);assert.deepEqual(decoded,{...note,to:'',room:await state()});console.log(id,'작성 및 링크 복원',url.length);
  await click('#share');assert.deepEqual(await p.evaluate(()=>window.sent),[id==='phone'?'share':'copy',url]);
  await p.evaluate(()=>window.failShare=true);await click('#share');await p.waitForSelector('#link:visible');assert.equal(await p.inputValue('#link'),url);console.log(id,'공유 API 모의 검사와 수동 복사 통과');
  await click('#preview');await screen('sealed');await click('#hit');await screen('read');await p.waitForSelector('#read.shown #spoken',{timeout:15000});assert((await p.textContent('#spoken')).includes(note.text));await p.waitForFunction(()=>getComputedStyle(document.querySelector('#after')).opacity==='1');await shot('read');await click('#again');await screen('sealed');await click('#hit');await p.waitForSelector('#read.shown',{timeout:15000});await click('#mine');await screen('done');await click('#edit');assert.equal(await p.inputValue('#text'),note.text);await click('#write .main');await click('#redo');assert.deepEqual(await state(),decoded.room);

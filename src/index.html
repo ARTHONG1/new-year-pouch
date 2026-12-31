@@ -237,6 +237,12 @@ h1,h2,.year,.label,#spoken,#hello,#phrase{font-family:'Gowun Batang','AppleMyung
 #dress:focus,#write:focus,#done:focus{outline:0}#draftShelf summary:focus-visible,.sheet button:focus-visible{outline:2px solid #842d19;outline-offset:1px}
 @media(min-aspect-ratio:1/1){#simple select{flex-basis:100%}#draftShelf>div{top:66px;max-height:calc(100% - 72px)}}
 @media(max-height:550px){#dressTitle h1{font-size:16px}#simple select{flex-basis:90px;font-size:14px}#draftShelf>div{top:48px;max-height:calc(100% - 54px)}}
+#app #write .names{display:block}#write .names label{display:block;width:100%}
+.letterExport{flex:none;display:flex;flex-direction:column;align-items:center;margin:10px 0 4px;gap:6px;text-align:center;pointer-events:auto}
+#app .letterExport button{width:100%;display:flex;gap:8px;justify-content:center;align-items:center;font:600 16px system-ui;min-height:48px;border:1px solid #937043;border-radius:8px;background:linear-gradient(155deg,#fff9e9,#f6e4be);color:#61331f;padding:6px 12px}
+#app #note .letterExport{margin:14px auto;width:82%;max-width:320px}
+.letterExport span:empty{display:none}.letterExport span,.letterExport a{font:14px/1.55 system-ui;color:#6a4126}.letterExport a{padding:7px;text-decoration:underline}
+#app .letterExport img{width:100%;height:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;touch-action:pan-y;border-radius:3px;box-shadow:0 3px 12px #67370a24}
 </style>
 </head>
 <body>
@@ -262,7 +268,7 @@ h1,h2,.year,.label,#spoken,#hello,#phrase{font-family:'Gowun Batang','AppleMyung
       <div class="row"><span id="left" role="status"></span><button type="button" id="restore" hidden>되돌리기</button><button id="next" class="main" type="button">편지 쓰기</button></div></div></section>
   <section id="write" class="layer" tabindex="-1" aria-label="편지 쓰기"><form class="sheet" novalidate>
     <div id="bless"><div><b>담을 복 (선택)</b><span id="sceneName" role="status"></span></div><div id="choices" role="group" aria-label="선택한 순서대로 복 담기 · 다시 누르면 빼기"></div></div>
-    <div class="names"><label>받는 분 (선택)<input id="to" autocomplete="off" enterkeyhint="next" placeholder="민지"></label><label>보내는 분 (선택)<input id="from" autocomplete="off" enterkeyhint="next" placeholder="지은"></label></div>
+    <div class="names"><label>보내는 분 (선택)<input id="from" autocomplete="off" enterkeyhint="next" placeholder="이름 또는 별명 · 12자 이내"></label></div>
     <div class="mid"><div class="assist"><label for="text">편지</label><button type="button" id="revert" hidden>되돌리기</button><button type="button" aria-haspopup="dialog" id="suggest">문장 추천</button></div><textarea id="text" placeholder="올해 고마웠던 순간을 한 줄 적어 보세요."></textarea></div>
     <div class="row"><button id="prev" type="button">이전</button><span id="count" aria-live="off"></span><span id="warn" role="alert"></span><button class="main" type="submit">완성하기</button></div></form></section>
   <div id="suggestions" role="dialog" aria-modal="true" aria-label="문장 추천" hidden><div>
@@ -276,6 +282,7 @@ h1,h2,.year,.label,#spoken,#hello,#phrase{font-family:'Gowun Batang','AppleMyung
     <details id="review"><summary id="addressee"></summary><div id="reviewText"></div></details>
     <p id="said" role="status"></p><input id="link" readonly hidden aria-label="복주머니 주소">
     <div class="send"><button id="share" class="main">공유하기</button><button id="copy">링크 복사</button></div>
+    <div class="letterExport"><button type="button" id="saveLetter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>편지 이미지 저장</button><span role="status"></span><a hidden download="새해-편지.png">PNG 다시 저장</a><img hidden alt="썼던 글이 담긴 한지 편지"></div>
     <div class="row"><button id="preview" class="line">받는 화면 미리보기</button><button id="edit" class="line">글 고치기</button><button id="redo" class="line">다시 꾸미기</button></div>
     <button id="reuse">같은 디자인으로 새 편지 만들기</button>
     <button id="wearMade" aria-describedby="wearNote" hidden>달고 마을로 돌아가기</button>
@@ -294,6 +301,7 @@ h1,h2,.year,.label,#spoken,#hello,#phrase{font-family:'Gowun Batang','AppleMyung
       <header><div class="ram imprint"></div><small>2027 정미년 · 붉은 양의 해</small><h2>새해 복 많이 받으세요</h2></header>
       <div id="wishes" hidden></div>
       <div id="spoken" aria-live="polite"></div>
+    <div class="letterExport"><button type="button" id="saveReceived"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>편지 이미지 저장</button><span role="status"></span><a hidden download="새해-편지.png">PNG 다시 저장</a><img hidden alt="썼던 글이 담긴 한지 편지"></div>
       <div id="returnGift" hidden><button type="button" id="reply">답장 쓰기</button><button type="button" id="village">새해마을로 가기</button><small>새해마을엔 복과 비단색, 대표 자수만 가져가요.</small><button type="button" id="homigot" aria-haspopup="dialog">호미곶에 장식 가져가기</button></div>
       <div id="souvenir" hidden><button id="keep" type="button"></button><button type="button" id="sendPrint" hidden>그림만 공유</button><span id="privacy" role="status"></span><img id="print" alt="2027년 정미년 첫빛 기념 그림" hidden></div>
       <canvas id="hills" width="1080" height="160" aria-hidden="true"></canvas>

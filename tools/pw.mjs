@@ -23,8 +23,8 @@ export async function design(p) {
 export async function draft(p) {
   if (local) return p.evaluate(() => window.card.draft);
   const room = await design(p);
-  const fields = await p.evaluate(() => Object.fromEntries(['to','from','text'].map(id => [id,document.getElementById(id).value.trim().normalize('NFC')])));
-  return {...fields,room};
+  const fields = await p.evaluate(() => Object.fromEntries(['from','text'].map(id => [id,document.getElementById(id).value.trim().normalize('NFC')])));
+  return {to:'',...fields,room};
 }
 export const hasStage = p => p.evaluate(() => !!document.querySelector('#stage.on canvas'));
 export const screenName = p => p.locator('#app').getAttribute('data-at');

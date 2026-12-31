@@ -34,7 +34,7 @@ try{
  await tap('#tree button:first-child');await tap('#next');
  for(const [width,height] of sizes){await p.setViewportSize({width,height});await targets(p,'#choices button,#write .main')}
  await pick(5);assert(!('wishes' in (await draft()).room));await pick(10);await pick(2);await pick(5);await pick(10);await pick(10);
- for(const [key,value] of Object.entries(note))await p.fill('#'+key,value);
+ for(const key of ['from','text'])await p.fill('#'+key,note[key]);assert.equal(await p.locator('#to').count(),0);
  const saved=await draft();assert.deepEqual(saved.room.wishes,[2,5,10]);assert.equal(saved.room.marks.length,1);
  await p.reload();await p.waitForSelector('#write.on');assert.deepEqual(await draft(),saved);assert.match(await p.textContent('#sceneName'),/학/);
  await tap('#write .main');url=await p.inputValue('#link');assert.deepEqual(decode(url.split('#')[1]),saved);
@@ -52,7 +52,7 @@ try{
      return r>245&&g>226&&b>180;
    },id);
    await q.screenshot({path:`.shots/dawn-${id}.jpg`});
-   await q.waitForSelector('#read.shown');assert.equal(await q.textContent('#spoken'),note.to+'에게'+text+note.from+' 드림');
+   await q.waitForSelector('#read.shown');assert.equal(await q.textContent('#spoken'),(data.to?data.to+'에게':'')+text+note.from+' 드림');
    assert.equal(await q.textContent('#wishes'),data.room.wishes.map(k=>wishes[k][0]).join(''));
    assert(await q.evaluate(()=>document.activeElement.id==='note'));
    await q.waitForFunction(()=>document.querySelector('#dawn').width===1&&document.querySelector('#dawn').hidden);

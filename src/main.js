@@ -2,6 +2,7 @@ import {departure,fromVillage} from './bridge.js';
 import {chooser,printer} from './wishes.js';
 import {stationery,reveal} from './newyear.js';
 import {phrases} from './greeting.js';
+import {letterImages} from './letter-image.js';
 import {miniature} from './keepsake.js';
 import {tile,stitch,TAU} from './art.js';
 import {drafts,newSlot} from './drafts.js';
@@ -21,7 +22,8 @@ function display(){
  const r=mode==='sealed'?got.room:room;
  if(!stage)miniature($('mini'),r);else stage.load(r,mode);
 }
-const fields=['to','from','text'],clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
+// Slot zero stays empty for clients using the original three-field format.
+const fields=['from','text'],clamp=(x,a=0,b=255)=>Math.min(b,Math.max(a,Math.round(x)));
 let slot,separate=false,undo=null,composing=false,ro;
 const shelf=$('draftShelf'),picker=$('drafts');
 function listDrafts(){
@@ -55,7 +57,7 @@ $('eraseDraft').onclick=()=>{
 const updateChooser=chooser(room,()=>{if(stage)stage.paint(room,null);else display();save();queueFit()},$);
 function save(){
  if(!store.current(slot))slot=newSlot();
- const saved=store.save(slot,{room,text:fields.map(i=>$(i).value),undo,replying,separate});
+ const saved=store.save(slot,{room,text:['',...fields.map(i=>$(i).value)],undo,replying,separate});
  $('draftWarning').hidden=!!saved;return saved;
 }
 function setRoom(r){delete room.wishes;Object.assign(room,r);updateChooser()}
@@ -63,16 +65,16 @@ function loadSlot(id,data=store.load(id)){
  slot=store.current(id)?id:newSlot();
  $('draftWarning').hidden=true;
  separate=!!data?.separate;replying=!!data?.replying;resetPhrases();undo=data?.undo||null;zone='tree';selection=null;line=-1;
- setRoom(data?.room||{...blank(),wishes:[5]});fields.forEach((k,i)=>$(k).value=data?.text[i]||'');
+ setRoom(data?.room||{...blank(),wishes:[5]});fields.forEach((k,i)=>$(k).value=data?.text[i+1]||'');
 }
 loadSlot(host?host.initial?.slot:history.state?.slot);
 function fresh(reply){
  if(mode!=='read'||preview)return;
  const id=got.room.wishes?.[0];loadSlot(newSlot());separate=true;
- if(reply){replying=true;$('to').value=got.from;setRoom(edition(id===5?2:id===2?10:5))}
+ if(reply){replying=true;setRoom(edition(id===5?2:id===2?10:5))}
  save();go('dress');
 }
-const draft=()=>({to:tidy($('to').value),from:tidy($('from').value),text:letter($('text').value),room});
+const draft=()=>({to:'',from:tidy($('from').value),text:letter($('text').value),room});
 function readMore(){
  const note=$('note'),read=$('read'),active=read.classList.contains('shown');
  const long=active&&note.scrollHeight-note.clientHeight>3;
@@ -102,8 +104,10 @@ function queueFit(){if(signal.aborted)return;cancelAnimationFrame(resizeId);resi
 $('write').addEventListener('focusin',queueFit);$('write').addEventListener('focusout',queueFit);
 addEventListener('resize',queueFit,{signal});window.visualViewport?.addEventListener('resize',queueFit,{signal});window.visualViewport?.addEventListener('scroll',queueFit,{signal});
 if(window.ResizeObserver){ro=new ResizeObserver(queueFit);for(const el of root.querySelectorAll('.sheet,#note,#spoken'))ro.observe(el)}
-for(const [id,next] of [['to','from'],['from','text']])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$(next).focus()}};
+$('from').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('text').focus()}};
+const clearImages=letterImages($,signal,()=>mode==='read'?got:draft(),readMore);
 function show(id){
+ clearImages();
  resetPhrases();shelf.open=false;$('dressNotice').hidden=true;
  if(id==='done'){
    try{
@@ -121,7 +125,7 @@ function show(id){
  if(id==='write')count();
  if(id==='done'){
  const data=draft();$('review').open=false;
- $('addressee').textContent=(data.to?data.to+'에게':'새해 편지')+(data.from?' · '+data.from+' 드림':'')+'  ·  내용 확인';
+ $('addressee').textContent='새해 편지'+(data.from?' · '+data.from+' 드림':'')+'  ·  내용 확인';
  $('reviewText').textContent=data.text;
  $('link').value=shared;$('link').hidden=true;$('said').textContent=(replying?'답장은 받았던 대화방을 골라 보내세요. ':'')+'링크를 가진 사람은 누구나 읽을 수 있어요.'}
  fit();document.fonts?.ready.then(fit);
@@ -181,7 +185,7 @@ $('prev').onclick=()=>{
 function count(){
  const raw=$('text').value,n=raw.length>4000?'4000+':chars(raw).length;
  $('count').textContent=n+' / 200';
- const msg=problem({to:tidy($('to').value),from:tidy($('from').value),text:raw});
+ const msg=problem({to:'',from:tidy($('from').value),text:raw});
  $('warn').textContent=msg==='편지를 써 주세요'?'':msg;
  return !$('warn').textContent;
 }
